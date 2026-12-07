@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Type Rahmot">
     <link rel="manifest" href="./manifest.json">
-    <link rel="icon" type="image/svg+xml" href="./logo.svg">
+    <link rel="icon" type="image/svg+xml" href="./icon-512-maskable.png">
     <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
     <link rel="apple-touch-icon" href="./apple-touch-icon.png">
     <title>Typing Jobs</title>
@@ -21,56 +21,86 @@
         [data-theme="dark"] { --primary: #424242; --bg: #121212; --card-bg: #1e1e1e; --text-main: #ffffff; --display-bg: #000000; --display-text: #00ff00; }
         * { box-sizing: border-box; }
         html, body { width: 100%; min-height: 100%; margin: 0; }
-        body { padding: max(25px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(84px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); font-family: 'Noto Sans Bengali', 'Hind Siliguri', sans-serif; background: var(--bg); color: var(--text-main); transition: background-color 0.35s, color 0.35s; }
-        .container { width: 100%; max-width: 1100px; min-height: calc(100vh - 96px); margin: 0 auto; padding: 10px; background: var(--card-bg); border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.15); }
+        body { padding: max(18px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); font-family: 'Noto Sans Bengali', 'Hind Siliguri', sans-serif; background: var(--bg); color: var(--text-main); transition: background-color 0.35s, color 0.35s; }
+        .container { width: 100%; max-width: 1100px; margin: 0 auto; padding: 10px; background: var(--card-bg); border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.15); }
         .branding-container { text-align: center; margin-bottom: 16px; }
         .brand-header-row { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
-        .brand-logo-img { width: 38px; height: 38px; border-radius: 10px; }
         .main-title { font-size: 30px; font-weight: 800; color: var(--primary); margin: 0; letter-spacing: 1px; text-transform: uppercase; }
         .sub-branding { font-size: 13px; color: var(--accent); font-weight: bold; margin-top: 5px; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
         .sub-branding a { display: inline-grid; place-items: center; color: #1877F2; text-decoration: none; }
         .sub-branding svg { width: 20px; height: 20px; fill: currentColor; }
-        .setup-row { display: flex; gap: 10px; margin-bottom: 12px; }
-        select, button, input, textarea { font-family: inherit; font-size: 14px; border-radius: 8px; border: 1px solid #ccc; padding: 5px 6px; }
+        .setup-row { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+        select, button, input, textarea { font-family: inherit; font-size: 12px; border-radius: 8px; border: 1px solid #ccc; padding: 6px 8px; }
         button:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-        #meaning-display { text-align: center; font-size: 19px; font-weight: bold; color: var(--secondary); margin-bottom: 8px; min-height: 24px; }
+        #meaning-display { text-align: center; font-size: 15px; font-weight: bold; color: var(--secondary); margin-bottom: 8px; min-height: 24px; }
         .typing-area { display: grid; grid-template-columns: 2fr 3fr; gap: 12px; width: 100%; }
         #display-text { position: relative; background: var(--display-bg); color: var(--display-text); border-left: 6px solid var(--accent); border-radius: 12px; padding: 12px; min-height: 165px; max-height: 230px; overflow-y: auto; font-size: 20px; line-height: 1.4; word-break: break-word; text-align: left; }
         .char { position: relative; display: inline; border-bottom: 2px solid transparent; white-space: pre-wrap; }
         .correct { color: #4caf50; }
         .wrong { color: #fff; background: #ff1744; border-radius: 4px; }
         .current { border-bottom: 3px solid var(--accent); background: rgba(0, 184, 212, 0.3); }
-        textarea#input-area { width: 100%; height: 185px; padding: 12px; border: 3px solid var(--primary); border-radius: 12px; font-size: 19px; line-height: 1.4; outline: none; resize: none; background: var(--card-bg); color: var(--text-main); word-break: break-word;
-                            padding-bottom: 32px;
-        scroll-padding-bottom: 42px;
-                            }
+        textarea#input-area { width: 100%; height: 230px; padding: 12px; border: 3px solid var(--primary); border-radius: 12px; font-size: 19px; line-height: 1.4; outline: none; resize: none; background: var(--card-bg); color: var(--text-main); word-break: break-word; padding-bottom: 32px; scroll-padding-bottom: 42px; }
         body.paper-mode-active #display-text { display: none !important; }
         body.paper-mode-active .typing-area { display: block !important; grid-template-columns: 1fr !important; }
         body.paper-mode-active textarea#input-area { height: 240px !important; width: 100% !important; }
-        .stats { display: flex; justify-content: space-between; margin-top: 10px; gap: 5px; }
-        .stat-box { flex: 1; background: var(--primary); color: white; padding: 2px; border-radius: 8px; text-align: center; }
+        .stats { display: flex; justify-content: space-between; margin-top: 10px; gap: 6px; }
+        .stat-box { flex: 1; background: var(--primary); color: white; padding: 6px 4px; border-radius: 8px; text-align: center; }
         .stat-box span { display: block; font-size: 16px; font-weight: bold; color: #ffeb3b; margin-top: 2px; }
-        .sidebar { position: fixed; top: 0; right: -340px; width: 250px; max-width: calc(100vw - 56px); height: 100%; background: var(--card-bg); color: var(--text-main); box-shadow: -10px 0 30px rgba(0,0,0,0.3); transition: right 0.3s ease; z-index: 1001; padding: 10px; overflow-y: auto; }
+
+        .editorial-panel { margin-top: 5px; margin-bottom: 5px; background: rgba(128, 128, 128, 0.08); border: 1.5px solid rgba(128, 128, 128, 0.25); border-left: 4px solid var(--accent); border-radius: 10px; padding: 5px 7px; }
+        .editorial-top-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 5px; flex-wrap: wrap; }
+        .editorial-headline-wrap { flex: 1 1 360px; min-width: 0; }
+        .editorial-tag-line { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 5px; }
+        .ed-source-badge { font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 999px; white-space: nowrap; }
+        .ed-source-badge.bn { background: #22c55e; color: #052e16; }
+        .ed-source-badge.en { background: #38bdf8; color: #082f49; }
+        .ed-meta-text { font-size: 10px; opacity: 0.82; font-weight: 600; }
+        .ed-two-line-headline { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
+        .editorial-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .ed-btn { border: 0; border-radius: 5px; padding: 5px 7px; font-size: 10px; font-weight: 700; cursor: pointer; background: var(--primary); color: #ffffff; }
+        .ed-btn:hover { filter: brightness(1.12); }
+        .ed-btn.read-btn { background: #0284c7; color: #ffffff; }
+        .ed-btn.add-btn { background: #0d9488; color: #ffffff; }
+        .ed-btn.list-btn { background: #475569; color: #ffffff; }
+        .ed-btn.live-btn { background: #15803d; color: #ffffff; }
+        .ed-btn.del-btn { background: #dc2626; color: #ffffff; }
+
+        .editorial-reader-box { display: none; margin-top: 8px; padding: 8px; border-radius: 10px; background: var(--card-bg); border: 1px solid rgba(128, 128, 128, 0.25); font-size: 15px; line-height: 1.45; max-height: 220px; overflow-y: auto; text-align: left; }
+        .editorial-reader-box.open { display: block; }
+        .editorial-reader-footer { margin-top: 5px; display: flex; align-items: center; justify-content: space-between; gap: 5px; flex-wrap: wrap; font-size: 13px; opacity: 0.85; }
+
+        .sidebar { position: fixed; top: 0; right: -340px; width: 270px; max-width: calc(100vw - 56px); height: 100%; background: var(--card-bg); color: var(--text-main); box-shadow: -10px 0 30px rgba(0,0,0,0.3); transition: right 0.3s ease; z-index: 1001; padding: 14px; overflow-y: auto; }
         .sidebar.active { right: 0; }
         .sidebar label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px; }
         .sidebar-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(1px); visibility: hidden; opacity: 0; transition: 0.25s ease; z-index: 1000; }
         .sidebar-overlay.active { visibility: visible; opacity: 1; }
         .toggle-btn { position: fixed; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); width: 46px; height: 46px; padding: 0; border: 0; background: var(--accent); color: white; border-radius: 30%; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 1200; font-size: 22px; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
-        #modal, #leaderboard-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 2000; align-items: center; justify-content: center; padding: 15px; }
-        .modal-body { background: var(--card-bg); color: var(--text-main); padding: 24px; border-radius: 20px; text-align: center; border: 4px solid var(--primary); width: min(560px, 95vw); max-height: 85vh; overflow-y: auto; }
-        .lb-btn-row { display: flex; justify-content: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+
+        #modal, #leaderboard-modal, #editorial-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 2000; align-items: center; justify-content: center; padding: 15px; }
+        .modal-body { background: var(--card-bg); color: var(--text-main); padding: 15px; border-radius: 20px; text-align: center; border: 4px solid var(--primary); width: min(680px, 95vw); max-height: 85vh; overflow-y: auto; }
+        .lb-btn-row { display: flex; justify-content: center; gap: 5px; margin-top: 5px; flex-wrap: wrap; }
         .lb-open-btn { background: var(--primary); color: #fff; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: bold; }
-        .lb-tab-row, .lb-lang-row { display: flex; justify-content: center; gap: 8px; margin: 10px 0; flex-wrap: wrap; }
-        .lb-tab-btn, .lb-lang-btn { background: transparent; color: var(--text-main); border: 1px solid var(--primary); padding: 6px 12px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 13px; }
+        .lb-tab-row, .lb-lang-row { display: flex; justify-content: center; gap: 5px; margin: 5px 0; flex-wrap: wrap; }
+        .lb-tab-btn, .lb-lang-btn { background: transparent; color: var(--text-main); border: 1px solid var(--primary); padding: 5px 8px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 11px; }
         .lb-tab-btn.active, .lb-lang-btn.active { background: var(--primary); color: #fff; }
-        .lb-status-note { font-size: 12px; opacity: 0.85; margin-top: 8px; }
-        .lb-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; text-align: left; }
+        .lb-status-note { font-size: 13px; opacity: 0.85; margin-top: 8px; }
+        .lb-table { width: 100%; border-collapse: collapse; margin-top: 5px; font-size: 14px; text-align: left; }
         .lb-table th, .lb-table td { padding: 8px 6px; border-bottom: 1px solid rgba(128,128,128,0.25); }
         .lb-table th { color: var(--primary); font-weight: 800; }
+
+        .ed-list-box { margin-top: 5px; margin-bottom: 5px; display: flex; flex-direction: column; gap: 10px; text-align: left; max-height: 55vh; overflow-y: auto; }
+        .ed-item-card { border: 1px solid rgba(128,128,128,0.28); border-radius: 8px; padding: 8px; background: rgba(128,128,128,0.06); display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+        .ed-item-title { margin: 4px 0; font-size: 13px; font-weight: 700; }
+        .ed-item-preview { margin: 4px 0 0; font-size: 12px; opacity: 0.85; line-height: 1.3; }
+        .ed-item-actions { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
+
+        .ed-toast { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; border: 1px solid var(--accent); padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; z-index: 2500; box-shadow: 0 10px 25px rgba(0,0,0,0.3); display: none; }
+
         .pwa-bar { position: fixed; left: max(16px, env(safe-area-inset-left)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 1500; display: flex; align-items: center; gap: 10px; max-width: min(440px, calc(100vw - 32px)); padding: 10px 14px; color: #fff; background: rgba(18, 18, 18, .94); border: 1px solid rgba(255,255,255,.2); border-radius: 14px; box-shadow: 0 12px 35px rgba(0,0,0,.3); backdrop-filter: blur(10px); }
         .pwa-bar[hidden] { display: none; }
         .pwa-bar button { flex: 0 0 auto; border: 0; color: #071d22; background: #7ee7f3; font-weight: 700; cursor: pointer; padding: 7px 12px; }
         .pwa-status { font-size: 13px; line-height: 1.35; }
+
         @media (max-width: 699px) {
             .typing-area { grid-template-columns: 1fr; }
             .setup-row { display: grid; grid-template-columns: 1fr 1fr; }
@@ -79,6 +109,8 @@
             .stats { gap: 4px; }
             .stat-box { padding: 8px 4px; font-size: 13px; }
             .stat-box span { font-size: 16px; }
+            .ed-item-card { flex-direction: column; }
+            .ed-item-actions { flex-direction: row; width: 100%; flex-wrap: wrap; }
         }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
@@ -86,10 +118,7 @@
     </style>
 </head>
 <body>
-<div class="pwa-bar" id="pwaBar">
-    <button type="button" id="installButton">অ্যাপ ইনস্টল</button>
-    <span class="pwa-status" id="pwaStatus">ফোন বা কম্পিউটারে PWA হিসেবে ইনস্টল করুন</span>
-</div>
+<div id="ed-toast" class="ed-toast"></div>
 
 <div id="modal">
     <div class="modal-body">
@@ -126,6 +155,24 @@
     </div>
 </div>
 
+<div id="editorial-modal">
+    <div class="modal-body">
+        <h3 style="color:var(--accent); margin-top:0;">📰 সাম্প্রতিক আলোচিত ও লাইভ সম্পাদকীয়</h3>
+        <p style="margin:4px 0 10px; font-size:12px; opacity:0.85;">The Daily Star ও প্রথম আলো থেকে সংগৃহীত ও ১০ মিনিট টাইপিং উপযোগী (~১০০–১৫০ শব্দ) টেক্সট</p>
+        <div class="lb-lang-row">
+            <button type="button" id="ed-filter-all" class="lb-lang-btn active" onclick="setEditorialFilter('ALL')">সব</button>
+            <button type="button" id="ed-filter-bn" class="lb-lang-btn" onclick="setEditorialFilter('BN')">প্রথম আলো (BN)</button>
+            <button type="button" id="ed-filter-en" class="lb-lang-btn" onclick="setEditorialFilter('EN')">The Daily Star (EN)</button>
+        </div>
+        <div id="editorial-list-box" class="ed-list-box"></div>
+        <div class="lb-btn-row" style="margin-top:14px;">
+            <button type="button" class="lb-open-btn" style="background:#00897b;" onclick="syncEditorials(true)">🔄 লাইভ আপডেট আনুন</button>
+            <button type="button" class="lb-open-btn" style="background:#c62828;" onclick="resetEditorialsToDefault()">♻️ ডিফল্ট রিসেট</button>
+            <button type="button" class="lb-open-btn" style="background:#546e7a;" onclick="closeEditorialModal()">বন্ধ করুন</button>
+        </div>
+    </div>
+</div>
+
 <button class="toggle-btn" type="button" aria-label="সেটিংস খুলুন বা বন্ধ করুন" aria-controls="side" onclick="toggleSidebar()">⚙</button>
 
 <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
@@ -138,6 +185,14 @@
     <label>লিডারবোর্ড:</label>
     <button type="button" id="leaderboardBtn" onclick="openLeaderboard()" style="width:100%; background:#1a237e; color:white; font-weight:bold; margin-bottom:14px; cursor:pointer;">
         🏆 লিডারবোর্ড দেখুন
+    </button>
+
+    <label>সম্পাদকীয় ফিড ও লিস্ট:</label>
+    <button type="button" onclick="openEditorialModal()" style="width:100%; background:#0284c7; color:white; font-weight:bold; margin-bottom:8px; cursor:pointer;">
+        📰 সম্পাদকীয় তালিকা ও কাস্টমে অ্যাড
+    </button>
+    <button type="button" onclick="syncEditorials(true)" style="width:100%; background:#15803d; color:white; font-weight:bold; margin-bottom:14px; cursor:pointer;">
+        🔄 লাইভ সম্পাদকীয় আপডেট আনুন
     </button>
 
     <label>ফিজিক্যাল শিট টাইপিং:</label>
@@ -192,8 +247,43 @@
         </div>
         <div class="sub-branding">DEVELOPED🛠️ BY RAHMOTULLAH, CST-6,RU👉<a href="https://www.facebook.com/rahmotullah.ru.bd" target="_blank" rel="noopener noreferrer" aria-label="ফেসবুক প্রোফাইল"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06C2 17.08 5.66 21.25 10.44 22v-7.03H7.9v-2.91h2.54V9.85c0-2.52 1.5-3.91 3.78-3.91 1.09 0 2.23.2 2.23.2v2.46H15.2c-1.24 0-1.63.77-1.63 1.56v1.9h2.78l-.44 2.91h-2.34V22C18.34 21.25 22 17.08 22 12.06Z"/></svg></a></div>
     </div>
+
+    <section id="editorial-panel" class="editorial-panel" aria-label="সম্পাদকীয় নোটিশ ও পাঠক প্যানেল">
+        <div class="editorial-top-row">
+            <div class="editorial-headline-wrap">
+                <div class="editorial-tag-line">
+                    <span id="ed-panel-badge" class="ed-source-badge bn">প্রথম আলো</span>
+                    <span id="ed-panel-meta" class="ed-meta-text">লোড হচ্ছে...</span>
+                </div>
+                <h2 id="ed-panel-headline" class="ed-two-line-headline" onclick="toggleEditorialReader()" title="সম্পাদকীয় পড়তে ক্লিক করুন">
+                    সম্পাদকীয় লোড হচ্ছে...
+                </h2>
+            </div>
+            <div class="editorial-controls">
+                <button type="button" class="ed-btn" onclick="stepEditorial(-1)" title="আগের সম্পাদকীয়">‹ আগের</button>
+                <button type="button" class="ed-btn list-btn" onclick="openEditorialModal()">📋 সব তালিকা</button>
+                <button type="button" class="ed-btn read-btn" id="ed-read-toggle-btn" onclick="toggleEditorialReader()">📖 সম্পাদকীয় পড়ুন</button>
+                <button type="button" class="ed-btn" onclick="stepEditorial(1)" title="পরের সম্পাদকীয়">পরের ›</button>
+                <button type="button" class="ed-btn live-btn" onclick="syncEditorials(true)" title="লাইভ সম্পাদকীয় আপডেট আনুন">🔄 লাইভ</button>
+                <button type="button" class="ed-btn add-btn" onclick="addCurrentEditorialToCustom(true)">+ কাস্টমে যোগ</button>
+                <button type="button" class="ed-btn del-btn" onclick="deleteCurrentEditorial()" title="বর্তমান সম্পাদকীয় বা সংবাদটি মুছে ফেলুন">🗑️ ডিলিট</button>
+            </div>
+        </div>
+
+        <div id="editorial-reader-box" class="editorial-reader-box">
+            <div id="editorial-reader-body"></div>
+            <div class="editorial-reader-footer">
+                <span id="editorial-reader-count"></span>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button type="button" class="ed-btn add-btn" onclick="addCurrentEditorialToCustom(true)">এই সম্পাদকীয় কাস্টমে যুক্ত করে টাইপ করুন</button>
+                    <button type="button" class="ed-btn del-btn" onclick="deleteCurrentEditorial()">🗑️ ডিলিট করুন</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <div class="setup-row">
-        <select id="lang" onchange="initApp()" style="flex:1;"><option value="bn">📗বাংলা</option><option value="en" selected>English📕</option></select>
+        <select id="lang" onchange="initApp()" aria-label="ভাষা নির্বাচন করুন" style="flex:1;"><option value="bn">📗বাংলা</option><option value="en" selected>English📕</option></select>
         <select id="mode" onchange="initApp()" style="flex:1;"><option value="words">📖শব্দ (৫ বার)</option><option value="para">📑বাক্য</option><option value="custom">✍️কাস্টম(Go setting to add)</option></select>
         <select id="lesson-sel" onchange="loadLesson()" style="flex:2;"></select>
     </div>
@@ -570,7 +660,34 @@
         "International cooperation and diplomatic dialogue are crucial for preserving global peace and addressing shared challenges."
     ]));
 
+    const SEED_EDITORIALS = [
+        {
+            id: "pa-wk-1",
+            source: "প্রথম আলো",
+            lang: "BN",
+            period: "সাপ্তাহিক আলোচিত",
+            date: "নভেম্বর ২০২৬",
+            title: "নগর গণপরিবহন ও যানজট নিরসনে সমন্বিত পরিকল্পনা এবং শৃঙ্খলা জরুরি",
+            text: "রাজধানীসহ বড় শহরগুলোতে কর্মদিবসে যানজট এখন প্রতিদিনের বড় ভোগান্তিতে পরিণত হয়েছে। সকালে কর্মস্থলে যাওয়া এবং সন্ধ্যায় বাড়ি ফেরার পথে ঘণ্টার পর ঘণ্টা রাস্তায় আটকে থাকায় মানুষের কর্মঘণ্টা নষ্ট হচ্ছে, বাড়ছে মানসিক চাপ ও জ্বালানি ব্যয়। ব্যক্তিগত গাড়ির ক্রমবর্ধমান চাপ কমাতে হলে মানসম্মত, নিরাপদ ও সময়নিষ্ঠ গণপরিবহন ব্যবস্থার কোনো বিকল্প নেই। বাস রুট ফ্র্যাঞ্চাইজি বা সমন্বিত কোম্পানিভিত্তিক পরিচালনা কার্যকর করা গেলে অযথা প্রতিযোগিতা ও রেষারেষি কমে আসবে। পাশাপাশি ফুটপাত দখলমুক্ত রাখা, জেব্রা ক্রসিং ও ওভারব্রিজ ব্যবহারে সচেতনতা তৈরি এবং আধুনিক ট্রাফিক সিগন্যাল ব্যবস্থা চালু করা জরুরি। দীর্ঘমেয়াদি নগর পরিকল্পনায় মেট্রোরেল, বাস র‍্যাপিড ট্রানজিট ও বিকল্প সড়ক সংযোগের মধ্যে সমন্বয় নিশ্চিত করা গেলে নগরজীবনে স্বস্তি ফিরবে এবং অর্থনীতিতে ইতিবাচক গতি তৈরি হবে।"
+        },
+        {
+            id: "ds-wk-1",
+            source: "The Daily Star",
+            lang: "EN",
+            period: "Weekly Spotlight",
+            date: "Nov 2026",
+            title: "Strengthening urban transit systems and restoring daily commuter discipline",
+            text: "Daily traffic congestion across major urban centres has become a persistent drain on productivity, public health, and household budgets. Millions of commuters lose precious hours every week sitting in gridlock, turning routine trips to offices, schools, and hospitals into exhausting ordeals. Addressing this challenge requires far more than ad-hoc enforcement; it demands a coherent transit strategy centred on reliable public buses, disciplined lanes, and safer pedestrian walkways. When route operations are consolidated and schedules become predictable, fewer commuters feel compelled to rely on private vehicles or congested alternatives. Equally important are modern traffic signals, clear road markings, and strict accountability for lane violations. Sustained investment in coordinated urban mobility will save valuable time, lower emissions, and support healthier, more dynamic cities over the coming decade."
+        }
+    ];
+
+    const EDITORIAL_CACHE_KEY = 'rah_v11_editorials_cache_v2';
     let customs = JSON.parse(localStorage.getItem('rah_v11_cust')) || [];
+    let editorials = loadCachedEditorials();
+    let currentEditorialIndex = 0;
+    let activeEditorialFilter = 'ALL';
+    let isReaderOpen = false;
+
     let localLeaderboard = JSON.parse(localStorage.getItem('rah_v11_lb')) || [];
     let onlineLeaderboard = [];
     let activeLeaderboardTab = 'online';
@@ -591,6 +708,10 @@
         '1': '১', '2': '২', '3': '৩', '4': '৪', '5': '৫', '6': '৬', '7': '৭', '8': '৮', '9': '৯', '0': '০', '&': 'ঁ',
         ' ': ' '
     };
+
+    const forceBnCharMap = Object.assign({}, bijoyMap, {
+        'f': 'া', 'd': 'ি', 'D': 'ী', 's': 'ু', 'S': 'ূ', 'a': 'ৃ', 'c': 'ে', 'C': 'ৈ', 'x': 'ও', 'X': 'ৗ'
+    });
 
     const codeToKeyMap = {
         'KeyA': 'a', 'KeyB': 'b', 'KeyC': 'c', 'KeyD': 'd', 'KeyE': 'e', 'KeyF': 'f',
@@ -617,6 +738,552 @@
             return base;
         }
         return null;
+    }
+
+    function showToast(msg) {
+        const toast = document.getElementById('ed-toast');
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.style.display = 'block';
+        clearTimeout(window._edToastTimer);
+        window._edToastTimer = setTimeout(() => {
+            toast.style.display = 'none';
+        }, 2800);
+    }
+
+    function isCtrlAltVShortcut(e) {
+        if (!e || !e.ctrlKey || !e.altKey || e.shiftKey || e.metaKey) return false;
+        return (
+            e.code === 'KeyV' ||
+            e.key === 'v' ||
+            e.key === 'V' ||
+            e.key === 'ভ' ||
+            e.key === 'ল'
+        );
+    }
+
+    function toggleLanguageByShortcut() {
+        const langSel = document.getElementById('lang');
+        if (!langSel) return;
+        const nextLang = langSel.value === 'bn' ? 'en' : 'bn';
+        langSel.value = nextLang;
+        initApp();
+        showToast(nextLang === 'bn' ? '📗 বাংলা টাইপিং চালু হয়েছে (Ctrl+Alt+V)' : '📕 English টাইপিং চালু হয়েছে (Ctrl+Alt+V)');
+    }
+
+    function countWords(text) {
+        return (text || '').trim().split(/\s+/).filter(Boolean).length;
+    }
+
+    function buildTenMinuteEditorialParagraph(item) {
+        const baseClean = cleanTypingText(item.text || item.title || '');
+        const fallbackPool = item.lang === 'EN'
+            ? SEED_EDITORIALS.filter(e => e.lang === 'EN')
+            : SEED_EDITORIALS.filter(e => e.lang === 'BN');
+
+        let combined = baseClean;
+        for (const extra of fallbackPool) {
+            if (countWords(combined) >= 115) break;
+            if (!combined.includes(extra.text)) {
+                combined = `${combined} ${extra.text}`.trim();
+            }
+        }
+
+        const words = combined.split(/\s+/).filter(Boolean);
+        if (words.length > 155) {
+            combined = words.slice(0, 150).join(' ');
+            if (!/[।.!?]$/.test(combined)) {
+                combined += item.lang === 'EN' ? '.' : '।';
+            }
+        }
+        return cleanTypingText(combined);
+    }
+
+    function normalizeCustomList(rawList) {
+        if (!Array.isArray(rawList)) return [];
+        return rawList.map((item, idx) => {
+            if (typeof item === 'string') {
+                return {
+                    id: `cust_${idx}_${item.slice(0, 12)}`,
+                    title: `কাস্টম #${idx + 1}`,
+                    text: item,
+                    lang: /[\u0980-\u09FF]/.test(item) ? 'BN' : 'EN',
+                    source: 'Custom'
+                };
+            }
+            return {
+                id: item.id || `cust_${idx}`,
+                title: item.title || `কাস্টম #${idx + 1}`,
+                text: item.text || '',
+                lang: item.lang || (/[\u0980-\u09FF]/.test(item.text || '') ? 'BN' : 'EN'),
+                source: item.source || 'Custom'
+            };
+        }).filter(item => item.text && item.text.trim().length > 0);
+    }
+
+    customs = normalizeCustomList(customs);
+
+    function persistCustoms() {
+        localStorage.setItem('rah_v11_cust', JSON.stringify(customs));
+    }
+
+    function cleanTypingText(rawHtml) {
+        const div = document.createElement('div');
+        div.innerHTML = rawHtml || '';
+        return (div.textContent || div.innerText || '')
+            .replace(/[\r\n]+/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
+    function loadCachedEditorials() {
+        try {
+            const parsed = JSON.parse(localStorage.getItem(EDITORIAL_CACHE_KEY));
+            if (parsed && Array.isArray(parsed.items)) {
+                return parsed.items;
+            }
+        } catch (e) {}
+        return [...SEED_EDITORIALS];
+    }
+
+    function saveCachedEditorials(items) {
+        try {
+            localStorage.setItem(EDITORIAL_CACHE_KEY, JSON.stringify({
+                updatedAt: Date.now(),
+                items: items.slice(0, 60)
+            }));
+        } catch (e) {}
+    }
+
+    function deleteEditorialItem(targetItem) {
+        if (!targetItem) return;
+        const targetKey = `${targetItem.lang || ''}|${(targetItem.title || '').trim()}`;
+        const prevLen = editorials.length;
+
+        editorials = editorials.filter(item => {
+            if (targetItem.id && item.id === targetItem.id) return false;
+            const k = `${item.lang || ''}|${(item.title || '').trim()}`;
+            return k !== targetKey;
+        });
+
+        if (editorials.length === prevLen && prevLen > 0) {
+            const idxInAll = editorials.indexOf(targetItem);
+            if (idxInAll >= 0) editorials.splice(idxInAll, 1);
+        }
+
+        saveCachedEditorials(editorials);
+
+        const filtered = getFilteredEditorials();
+        if (currentEditorialIndex >= filtered.length) {
+            currentEditorialIndex = Math.max(0, filtered.length - 1);
+        }
+
+        renderEditorialPanel();
+        renderEditorialModalList();
+        showToast('সম্পাদকীয়/সংবাদটি মুছে ফেলা হয়েছে!');
+    }
+
+    function deleteCurrentEditorial() {
+        const list = getFilteredEditorials();
+        if (!list.length) {
+            showToast('মুছে ফেলার মতো কোনো সম্পাদকীয় নেই।');
+            return;
+        }
+        const safeIdx = ((currentEditorialIndex % list.length) + list.length) % list.length;
+        deleteEditorialItem(list[safeIdx]);
+    }
+
+    function resetEditorialsToDefault() {
+        editorials = [...SEED_EDITORIALS];
+        currentEditorialIndex = 0;
+        saveCachedEditorials(editorials);
+        renderEditorialPanel();
+        renderEditorialModalList();
+        showToast('ডিফল্ট সম্পাদকীয় তালিকা রিসেট হয়েছে!');
+    }
+
+    async function syncEditorials(forceManual = false) {
+        const statusEl = document.getElementById("pwaStatus");
+        if (!navigator.onLine) {
+            if (forceManual) showToast('অফলাইন মোড: সংরক্ষিত সম্পাদকীয় দেখানো হচ্ছে।');
+            if (statusEl && forceManual) statusEl.textContent = "অফলাইন মোড: লোকাল সম্পাদকীয় সক্রিয়।";
+            renderEditorialPanel();
+            return;
+        }
+
+        if (forceManual) showToast('লাইভ সম্পাদকীয় আপডেট করা হচ্ছে...');
+        if (statusEl && forceManual) statusEl.textContent = "লাইভ সম্পাদকীয় আপডেট করা হচ্ছে...";
+
+        const feedSources = [
+            {
+                source: "প্রথম আলো",
+                lang: "BN",
+                period: "সাপ্তাহিক লাইভ",
+                rssUrls: [
+                    "https://www.prothomalo.com/feed/opinion/editorial",
+                    "https://www.prothomalo.com/feed/opinion",
+                    "https://www.prothomalo.com/feed"
+                ]
+            },
+            {
+                source: "The Daily Star",
+                lang: "EN",
+                period: "Weekly Live",
+                rssUrls: [
+                    "https://www.thedailystar.net/editorial/rss.xml",
+                    "https://www.thedailystar.net/opinion/rss.xml",
+                    "https://www.thedailystar.net/frontpage/rss.xml"
+                ]
+            }
+        ];
+
+        const collected = [];
+
+        for (const src of feedSources) {
+            let loadedForSource = false;
+
+            for (const rawRssUrl of src.rssUrls) {
+                if (loadedForSource) break;
+
+                try {
+                    const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rawRssUrl)}&_t=${Date.now()}`;
+                    const res = await fetch(apiUrl);
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data && data.status === "ok" && Array.isArray(data.items) && data.items.length > 0) {
+                            data.items.slice(0, 8).forEach((entry, idx) => {
+                                const cleanTitle = cleanTypingText(entry.title || "");
+                                if (!cleanTitle) return;
+                                const rawBody = cleanTypingText(entry.content || entry.description || cleanTitle);
+                                const fullParagraph = buildTenMinuteEditorialParagraph({
+                                    lang: src.lang,
+                                    title: cleanTitle,
+                                    text: rawBody.length >= 35 ? rawBody : `${cleanTitle}. ${rawBody}`
+                                });
+
+                                collected.push({
+                                    id: `live_${src.lang}_${Date.now()}_${idx}`,
+                                    source: src.source,
+                                    lang: src.lang,
+                                    period: src.period,
+                                    date: entry.pubDate
+                                        ? new Date(entry.pubDate).toLocaleDateString(src.lang === 'BN' ? 'bn-BD' : 'en-US')
+                                        : (src.lang === 'BN' ? "আজকের লাইভ" : "Today Live"),
+                                    title: cleanTitle,
+                                    text: fullParagraph
+                                });
+                            });
+                            loadedForSource = true;
+                            break;
+                        }
+                    }
+                } catch (_) {}
+
+                if (!loadedForSource) {
+                    try {
+                        const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(rawRssUrl)}&_t=${Date.now()}`;
+                        const pRes = await fetch(proxyUrl);
+                        if (pRes.ok) {
+                            const pData = await pRes.json();
+                            if (pData && pData.contents) {
+                                const parser = new DOMParser();
+                                const xmlDoc = parser.parseFromString(pData.contents, "text/xml");
+                                const nodes = Array.from(xmlDoc.querySelectorAll("item, entry")).slice(0, 8);
+
+                                nodes.forEach((node, idx) => {
+                                    const titleNode = node.querySelector("title");
+                                    const descNode = node.querySelector("description, content\\:encoded, summary, content");
+                                    const dateNode = node.querySelector("pubDate, updated, published");
+
+                                    const cleanTitle = cleanTypingText(titleNode ? titleNode.textContent : "");
+                                    if (!cleanTitle) return;
+                                    const rawBody = cleanTypingText(descNode ? descNode.textContent : cleanTitle);
+                                    const fullParagraph = buildTenMinuteEditorialParagraph({
+                                        lang: src.lang,
+                                        title: cleanTitle,
+                                        text: rawBody.length >= 35 ? rawBody : `${cleanTitle}. ${rawBody}`
+                                    });
+
+                                    collected.push({
+                                        id: `live_xml_${src.lang}_${Date.now()}_${idx}`,
+                                        source: src.source,
+                                        lang: src.lang,
+                                        period: src.period,
+                                        date: dateNode && dateNode.textContent
+                                            ? new Date(dateNode.textContent).toLocaleDateString(src.lang === 'BN' ? 'bn-BD' : 'en-US')
+                                            : (src.lang === 'BN' ? "আজকের লাইভ" : "Today Live"),
+                                        title: cleanTitle,
+                                        text: fullParagraph
+                                    });
+                                });
+
+                                if (nodes.length > 0) {
+                                    loadedForSource = true;
+                                    break;
+                                }
+                            }
+                        }
+                    } catch (_) {}
+                }
+            }
+        }
+
+        if (collected.length > 0) {
+            const merged = [...collected, ...editorials, ...SEED_EDITORIALS];
+            const unique = [];
+            const seen = new Set();
+
+            for (const item of merged) {
+                const cleanTitle = (item.title || '').trim();
+                const cleanText = (item.text || '').trim();
+                if (!cleanTitle || !cleanText) continue;
+
+                const key = `${item.lang}|${cleanTitle}`;
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    unique.push({
+                        ...item,
+                        title: cleanTitle,
+                        text: cleanText
+                    });
+                }
+            }
+
+            editorials = unique.slice(0, 50);
+            activeEditorialFilter = 'ALL';
+            currentEditorialIndex = 0;
+
+            ['ALL', 'BN', 'EN'].forEach(k => {
+                const btn = document.getElementById(`ed-filter-${k.toLowerCase()}`);
+                if (btn) btn.classList.toggle('active', k === 'ALL');
+            });
+
+            saveCachedEditorials(editorials);
+            renderEditorialPanel();
+            renderEditorialModalList();
+
+            const addedMsg = `${collected.length}টি লাইভ সম্পাদকীয় আপডেট হয়েছে!`;
+            if (forceManual) showToast(addedMsg);
+            if (statusEl && forceManual) statusEl.textContent = addedMsg;
+        } else {
+            if (forceManual) showToast('লাইভ ফিড পাওয়া যায়নি; আগের তালিকা সক্রিয় আছে।');
+            if (statusEl && forceManual) statusEl.textContent = "লাইভ ফিড পাওয়া যায়নি; আগের তালিকা সক্রিয় আছে।";
+        }
+    }
+
+    function getFilteredEditorials() {
+        if (activeEditorialFilter === 'ALL') return editorials;
+        return editorials.filter(item => item.lang === activeEditorialFilter);
+    }
+
+    function renderEditorialPanel() {
+        const list = getFilteredEditorials();
+        const badgeEl = document.getElementById('ed-panel-badge');
+        const metaEl = document.getElementById('ed-panel-meta');
+        const headlineEl = document.getElementById('ed-panel-headline');
+        const readerBodyEl = document.getElementById('editorial-reader-body');
+        const readerCountEl = document.getElementById('editorial-reader-count');
+
+        if (!list.length) {
+            if (badgeEl) {
+                badgeEl.textContent = 'খালি';
+                badgeEl.className = 'ed-source-badge bn';
+            }
+            if (metaEl) metaEl.textContent = '০/০ • কোনো সম্পাদকীয় নেই';
+            if (headlineEl) headlineEl.textContent = 'সব সম্পাদকীয় মুছে ফেলা হয়েছে — "🔄 লাইভ" বা "📋 সব তালিকা > ডিফল্ট রিসেট" চাপুন';
+            if (readerBodyEl) readerBodyEl.textContent = '';
+            if (readerCountEl) readerCountEl.textContent = '';
+            return;
+        }
+
+        currentEditorialIndex = ((currentEditorialIndex % list.length) + list.length) % list.length;
+        const item = list[currentEditorialIndex];
+        const wordTotal = countWords(item.text);
+
+        if (badgeEl) {
+            badgeEl.textContent = `${item.source} • ${item.lang}`;
+            badgeEl.className = `ed-source-badge ${item.lang === 'BN' ? 'bn' : 'en'}`;
+        }
+        if (metaEl) {
+            metaEl.textContent = `${currentEditorialIndex + 1}/${list.length} • ${item.period || ''} • ~${wordTotal} শব্দ (১০ মি. অনুশীলন)`;
+        }
+        if (headlineEl) {
+            headlineEl.textContent = item.title;
+            headlineEl.dir = item.lang === 'BN' ? 'auto' : 'ltr';
+        }
+        if (readerBodyEl) {
+            readerBodyEl.textContent = item.text;
+            readerBodyEl.dir = item.lang === 'BN' ? 'auto' : 'ltr';
+        }
+        if (readerCountEl) {
+            readerCountEl.textContent = `মোট শব্দ: ~${wordTotal} শব্দ | সূত্র: ${item.source} (${item.date || item.period || ''})`;
+        }
+    }
+
+    function toggleEditorialReader(forceState) {
+        const box = document.getElementById('editorial-reader-box');
+        const btn = document.getElementById('ed-read-toggle-btn');
+        if (!box) return;
+        isReaderOpen = typeof forceState === 'boolean' ? forceState : !isReaderOpen;
+        box.classList.toggle('open', isReaderOpen);
+        if (btn) {
+            btn.textContent = isReaderOpen ? '▲ বন্ধ করুন' : '📖 সম্পাদকীয় পড়ুন';
+        }
+    }
+
+    function stepEditorial(delta) {
+        const list = getFilteredEditorials();
+        if (!list.length) return;
+        currentEditorialIndex = (currentEditorialIndex + delta + list.length) % list.length;
+        renderEditorialPanel();
+    }
+
+    function addEditorialItemToCustom(item, switchAndStart = false) {
+        if (!item) return;
+        const longParagraph = buildTenMinuteEditorialParagraph(item);
+        const labelTitle = `${item.source} (${item.period || item.lang}): ${item.title}`;
+
+        const exists = customs.some(c => c.text === longParagraph);
+        if (!exists) {
+            customs.unshift({
+                id: `ed_custom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                title: labelTitle,
+                text: longParagraph,
+                lang: item.lang || 'BN',
+                source: item.source || 'Editorial'
+            });
+            persistCustoms();
+            renderC();
+        }
+
+        if (switchAndStart) {
+            const langSel = document.getElementById('lang');
+            const modeSel = document.getElementById('mode');
+            const lessonSel = document.getElementById('lesson-sel');
+
+            if (langSel) langSel.value = (item.lang === 'EN') ? 'en' : 'bn';
+            if (modeSel) modeSel.value = 'custom';
+            initApp();
+
+            const targetIdx = customs.findIndex(c => c.text === longParagraph);
+            if (lessonSel && targetIdx >= 0) {
+                lessonSel.value = String(targetIdx);
+                loadLesson();
+            }
+            closeEditorialModal();
+            showToast(`কাস্টমে ~${countWords(longParagraph)} শব্দের সম্পাদকীয় যুক্ত হয়েছে!`);
+            if (input) input.focus();
+        } else {
+            showToast(`কাস্টম তালিকায় ~${countWords(longParagraph)} শব্দের টেক্সট যুক্ত হয়েছে!`);
+        }
+    }
+
+    function addCurrentEditorialToCustom(switchAndStart = true) {
+        const list = getFilteredEditorials();
+        if (!list.length) return;
+        addEditorialItemToCustom(list[currentEditorialIndex], switchAndStart);
+    }
+
+    function openEditorialModal() {
+        const modalEl = document.getElementById('editorial-modal');
+        renderEditorialModalList();
+        if (modalEl) modalEl.style.display = 'flex';
+    }
+
+    function closeEditorialModal() {
+        const modalEl = document.getElementById('editorial-modal');
+        if (modalEl) modalEl.style.display = 'none';
+    }
+
+    function setEditorialFilter(code) {
+        activeEditorialFilter = code;
+        currentEditorialIndex = 0;
+        ['ALL', 'BN', 'EN'].forEach(k => {
+            const btn = document.getElementById(`ed-filter-${k.toLowerCase()}`);
+            if (btn) btn.classList.toggle('active', k === code);
+        });
+        renderEditorialPanel();
+        renderEditorialModalList();
+    }
+
+    function renderEditorialModalList() {
+        const box = document.getElementById('editorial-list-box');
+        if (!box) return;
+        const list = getFilteredEditorials();
+
+        if (!list.length) {
+            box.innerHTML = '<p>এই ফিল্টারে কোনো সম্পাদকীয় নেই। নিচে "🔄 লাইভ আপডেট আনুন" বা "♻️ ডিফল্ট রিসেট" চাপুন।</p>';
+            return;
+        }
+
+        box.innerHTML = '';
+        list.forEach((item, idx) => {
+            const fullPara = buildTenMinuteEditorialParagraph(item);
+            const wc = countWords(fullPara);
+
+            const card = document.createElement('div');
+            card.className = 'ed-item-card';
+
+            const infoDiv = document.createElement('div');
+            const badge = document.createElement('span');
+            badge.className = `ed-source-badge ${item.lang === 'BN' ? 'bn' : 'en'}`;
+            badge.textContent = `${item.source} • ${item.period || ''} • ~${wc} শব্দ`;
+
+            const h4 = document.createElement('h4');
+            h4.className = 'ed-item-title';
+            h4.dir = item.lang === 'BN' ? 'auto' : 'ltr';
+            h4.textContent = item.title;
+
+            const p = document.createElement('p');
+            p.className = 'ed-item-preview';
+            p.dir = item.lang === 'BN' ? 'auto' : 'ltr';
+            p.textContent = fullPara;
+
+            infoDiv.appendChild(badge);
+            infoDiv.appendChild(h4);
+            infoDiv.appendChild(p);
+
+            const actionsDiv = document.createElement('div');
+            actionsDiv.className = 'ed-item-actions';
+
+            const focusBtn = document.createElement('button');
+            focusBtn.type = 'button';
+            focusBtn.className = 'ed-btn read-btn';
+            focusBtn.textContent = 'প্যানেলে পড়ুন';
+            focusBtn.addEventListener('click', () => {
+                currentEditorialIndex = idx;
+                renderEditorialPanel();
+                toggleEditorialReader(true);
+                closeEditorialModal();
+            });
+
+            const addBtn = document.createElement('button');
+            addBtn.type = 'button';
+            addBtn.className = 'ed-btn add-btn';
+            addBtn.textContent = '+ কাস্টমে অ্যাড';
+            addBtn.addEventListener('click', () => addEditorialItemToCustom(item, false));
+
+            const practiceBtn = document.createElement('button');
+            practiceBtn.type = 'button';
+            practiceBtn.className = 'ed-btn';
+            practiceBtn.textContent = 'অ্যাড ও টাইপ';
+            practiceBtn.addEventListener('click', () => addEditorialItemToCustom(item, true));
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'ed-btn del-btn';
+            delBtn.textContent = '🗑️ ডিলিট';
+            delBtn.addEventListener('click', () => deleteEditorialItem(item));
+
+            actionsDiv.appendChild(focusBtn);
+            actionsDiv.appendChild(addBtn);
+            actionsDiv.appendChild(practiceBtn);
+            actionsDiv.appendChild(delBtn);
+
+            card.appendChild(infoDiv);
+            card.appendChild(actionsDiv);
+            box.appendChild(card);
+        });
     }
 
     function savePlayerName(v) {
@@ -867,8 +1534,21 @@
                 pool.push({ n: `Set: ${Math.floor(i/10) + 1}`, t: src.slice(i, i + 10).join(' '), m: "" });
             }
         } else if (mode === 'custom') {
-            pool = customs.map((c, i) => ({ n: `${i + 1}. ${(c.text || c || '').slice(0, 40)}...`, t: c.text || c, m: ``
+            pool = customs.map((c, i) => ({
+                n: `${i + 1}. ${(c.text || c.title || '').slice(0, 40)}...`,
+                t: c.text,
+                m: `${c.title || 'Custom'} • ~${countWords(c.text)} শব্দ`
             }));
+
+            if (!pool.length) {
+                pool = [{
+                    n: "কাস্টম লেসন নেই",
+                    t: lang === 'bn'
+                        ? "নিচের সম্পাদকীয় প্যানেল বা তালিকা থেকে যেকোনো সম্পাদকীয় সিলেক্ট করে কাস্টমে যোগ করুন অথবা সেটিংস থেকে নিজের টেক্সট সেভ করুন।"
+                        : "Select any editorial from the panel or list below to add to Custom, or save your own text from Settings.",
+                    m: ""
+                }];
+            }
         }
 
         window.activePool = pool;
@@ -894,7 +1574,10 @@
 
         if (window.activePool && window.activePool[idx]) {
             const data = window.activePool[idx];
-            document.getElementById('meaning-display').innerText = data.m ? `অর্থ: ${data.m}` : "";
+            const meaningEl = document.getElementById('meaning-display');
+            if (meaningEl) {
+                meaningEl.innerText = mode === 'custom' ? (data.title || data.m || "") : (data.m ? `${data.m}` : "");
+            }
             chars = Array.from(segmenter.segment(data.t)).map(s => s.segment);
             document.getElementById('display-text').innerHTML = chars.map((c, i) => `<span id="s-${i}" class="char">${c}</span>`).join('');
             resetApp();
@@ -913,9 +1596,11 @@
     let testMode = false;
     let wrongCount = 0;
     let isTransformingBijoy = false;
+    let isApplyingForceBn = false;
+    let justHandledByKeydown = false;
 
-    function applyBanglaValue(el, nextVal, caretPos) {
-        el.value = nextVal.normalize('NFC');
+    function setTextAndCaret(el, val, caretPos) {
+        el.value = val;
         const safePos = Math.max(0, Math.min(el.value.length, caretPos));
         try {
             el.setSelectionRange(safePos, safePos);
@@ -935,7 +1620,7 @@
             state.pendingKar = "";
             state.gPressed = false;
             nextBefore = before + ' ';
-            applyBanglaValue(el, nextBefore + after, nextBefore.length);
+            setTextAndCaret(el, nextBefore + after, nextBefore.length);
             return true;
         }
 
@@ -961,7 +1646,7 @@
             if (sworoborno !== "") {
                 state.pendingKar = "";
                 nextBefore = before + sworoborno;
-                applyBanglaValue(el, nextBefore + after, nextBefore.length);
+                setTextAndCaret(el, nextBefore + after, nextBefore.length);
                 return true;
             } else {
                 mapped = '্' + mapped;
@@ -977,13 +1662,13 @@
             if (before.length > 0) {
                 const lastChar = before.slice(-1);
                 const restText = before.slice(0, -1);
-                if (['ে', 'ি', 'ৈ', 'ৗ', 'ো', 'ৌ', 'া', 'ী', 'ূ', 'ু', 'ৃ'].includes(lastChar) && restText.length > 0) {
+                if (['ে', 'ি', 'ৈ', 'ৗ', 'ো', 'ৌ', 'া', 'ী', 'ূ', 'ু', 'ৃ', '়'].includes(lastChar) && restText.length > 0) {
                     const targetChar = restText.slice(-1);
                     nextBefore = restText.slice(0, -1) + "র্" + targetChar + lastChar;
                 } else {
                     nextBefore = restText + "র্" + lastChar;
                 }
-                applyBanglaValue(el, nextBefore + after, nextBefore.length);
+                setTextAndCaret(el, nextBefore + after, nextBefore.length);
             }
             return true;
         }
@@ -991,7 +1676,7 @@
         if (state.pendingKar !== "") {
             nextBefore = before + mapped + state.pendingKar;
             state.pendingKar = "";
-            applyBanglaValue(el, nextBefore + after, nextBefore.length);
+            setTextAndCaret(el, nextBefore + after, nextBefore.length);
             return true;
         }
 
@@ -1002,7 +1687,7 @@
             } else {
                 nextBefore = before + mapped;
             }
-            applyBanglaValue(el, nextBefore + after, nextBefore.length);
+            setTextAndCaret(el, nextBefore + after, nextBefore.length);
             return true;
         }
 
@@ -1015,12 +1700,37 @@
             nextBefore = before + mapped;
         }
 
-        applyBanglaValue(el, nextBefore + after, nextBefore.length);
+        setTextAndCaret(el, nextBefore + after, nextBefore.length);
+        return true;
+    }
+
+    function processForceBanglaInput(el) {
+        if (isApplyingForceBn || isTransformingBijoy) return false;
+        const currentLang = document.getElementById('lang').value;
+        if (currentLang !== 'bn' || !isBijoyActive) return false;
+
+        const caret = typeof el.selectionStart === 'number' ? el.selectionStart : el.value.length;
+        if (caret <= 0) return false;
+        const insertedChar = el.value.charAt(caret - 1);
+        if (insertedChar === '\u09BC') return false;
+        if (!forceBnCharMap.hasOwnProperty(insertedChar)) return false;
+
+        const mappedBangla = forceBnCharMap[insertedChar];
+        const beforePart = el.value.slice(0, caret - 1);
+        const afterPart = el.value.slice(caret);
+        const nextVal = beforePart + mappedBangla + afterPart;
+
+        isApplyingForceBn = true;
+        try {
+            setTextAndCaret(el, nextVal, beforePart.length + mappedBangla.length);
+        } finally {
+            isApplyingForceBn = false;
+        }
         return true;
     }
 
     function processBijoyFromInput(el) {
-        if (isTransformingBijoy) return;
+        if (isTransformingBijoy || isApplyingForceBn) return;
         const currentLang = document.getElementById('lang').value;
         if (currentLang !== 'bn' || !isBijoyActive) return;
 
@@ -1031,6 +1741,7 @@
         if (pos <= 0) return;
 
         const rawChar = val.charAt(pos - 1);
+        if (rawChar === '\u09BC') return;
         if (!bijoyMap.hasOwnProperty(rawChar)) return;
 
         isTransformingBijoy = true;
@@ -1045,10 +1756,14 @@
         }
     }
 
-    // ==========================================
-    // Hardware & Virtual Keyboard Bijoy Keydown Logic
-    // ==========================================
     input.addEventListener('keydown', function(e) {
+        if (isCtrlAltVShortcut(e)) {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleLanguageByShortcut();
+            return;
+        }
+
         if (e.altKey && (e.key === 'c' || e.key === 'C' || e.code === 'KeyC' || e.key === 'ছ')) {
             e.preventDefault();
             if (!done) {
@@ -1088,19 +1803,24 @@
                 e.preventDefault();
                 e.stopPropagation();
                 isTransformingBijoy = true;
+                justHandledByKeydown = true;
                 try {
                     if (applyBijoyKeyLogic(this, mappedKey)) {
                         this.dispatchEvent(new Event('input', { bubbles: true }));
                     }
                 } finally {
                     isTransformingBijoy = false;
+                    setTimeout(() => { justHandledByKeydown = false; }, 0);
                 }
             }
         }
     });
 
     input.addEventListener('input', function() {
-        processBijoyFromInput(this);
+        if (!isTransformingBijoy && !isApplyingForceBn && !justHandledByKeydown) {
+            processForceBanglaInput(this);
+            processBijoyFromInput(this);
+        }
 
         if (!active && input.value.length > 0 && !done) {
             active = true;
@@ -1118,7 +1838,7 @@
     });
 
     function updateTyping() {
-        const typedRaw = input.value.normalize('NFC');
+        const typedRaw = input.value;
         const typed = Array.from(segmenter.segment(typedRaw)).map(s => s.segment);
         let correct = 0;
         wrongCount = 0;
@@ -1130,10 +1850,8 @@
             const el = document.getElementById(`s-${i}`);
             if (!el) continue;
 
-            const targetChar = chars[i] ? chars[i].normalize('NFC') : null;
-
             if (i < typed.length) {
-                if (typed[i] === targetChar) {
+                if (typed[i] === chars[i]) {
                     correct++;
                     el.className = testMode ? "char" : "char correct";
                 } else {
@@ -1189,7 +1907,7 @@
         active = false;
         clearInterval(timer);
 
-        const typedRaw = input.value.normalize('NFC');
+        const typedRaw = input.value;
         let typed = [];
         try {
             typed = Array.from(segmenter.segment(typedRaw)).map(s => s.segment);
@@ -1260,40 +1978,48 @@
     }
 
     function saveC() {
-        const v = document.getElementById('c-in').value.trim();
-        if (v) {
-            customs.push(v);
-            localStorage.setItem('rah_v11_cust', JSON.stringify(customs));
+        const raw = document.getElementById('c-in').value.trim();
+        if (raw) {
+            const clean = cleanTypingText(raw);
+            customs.unshift({
+                id: `cust_${Date.now()}`,
+                title: clean.slice(0, 32),
+                text: clean,
+                lang: /[\u0980-\u09FF]/.test(clean) ? 'BN' : 'EN',
+                source: 'Custom'
+            });
+            persistCustoms();
             document.getElementById('c-in').value = "";
             renderC();
             initApp();
+            showToast('কাস্টম প্যারাগ্রাফ সেভ হয়েছে!');
         }
     }
 
     function renderC() {
-        const listEl = document.getElementById('c-list');
-        if (!listEl) return;
-        if (!Array.isArray(customs)) customs = [];
+        document.getElementById('c-list').innerHTML = customs.map((x, i) => {
+            const label = (x.title || x.text || '').slice(0, 22);
+            return `<div style="font-size:11px; background:rgba(0,0,0,0.05); padding:6px; margin-top:5px; border-radius:4px; display:flex; justify-content:space-between; gap:6px;"><span style="cursor:pointer;" onclick="selectCustomLesson(${i})">${label}...</span><b style="color:red; cursor:pointer;" onclick="delC(${i})">মুছুন</b></div>`;
+        }).join('');
+    }
 
-        listEl.innerHTML = customs
-            .map((item, i) => {
-                const text = typeof item === 'string'
-                    ? item
-                    : (item && typeof item.text === 'string' ? item.text : String(item ?? ''));
-                const safeText = text
-                    .replace(/&/g, '&amp;')
-                    .replace(/</g, '&lt;')
-                    .replace(/>/g, '&gt;')
-                    .replace(/"/g, '&quot;');
-                const preview = safeText.slice(0, 20);
-                return `<div style="font-size:11px; background:rgba(0,0,0,0.05); padding:6px; margin-top:5px; border-radius:4px; display:flex; justify-content:space-between;"><span>${preview}...</span><b style="color:red; cursor:pointer;" onclick="delC(${i})">মুছুন</b></div>`;
-            })
-            .join('');
+    function selectCustomLesson(i) {
+        const item = customs[i];
+        if (!item) return;
+        document.getElementById('lang').value = item.lang === 'EN' ? 'en' : 'bn';
+        document.getElementById('mode').value = 'custom';
+        initApp();
+        const sel = document.getElementById('lesson-sel');
+        if (sel && sel.options[i]) {
+            sel.value = String(i);
+            loadLesson();
+        }
+        toggleSidebar();
     }
 
     function delC(i) {
         customs.splice(i, 1);
-        localStorage.setItem('rah_v11_cust', JSON.stringify(customs));
+        persistCustoms();
         renderC();
         initApp();
     }
@@ -1314,18 +2040,31 @@
 
     function calculateWPM() {
         if (time <= 0) return;
-        const typedRaw = input.value.normalize('NFC');
-        const wordsTyped = typedRaw.length / 5;
+        const wordsTyped = input.value.length / 5;
         const wpm = Math.round(wordsTyped / (time / 60));
         document.getElementById('st-wpm').innerText = wpm >= 0 ? wpm : 0;
     }
 
     window.addEventListener('keydown', (e) => {
+        if (isCtrlAltVShortcut(e)) {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleLanguageByShortcut();
+            return;
+        }
+
         if (e.altKey && (e.key === 'c' || e.key === 'C' || e.code === 'KeyC' || e.key === 'ছ')) {
             e.preventDefault();
             if (!done) {
                 finish();
             }
+            return;
+        }
+
+        const edModal = document.getElementById('editorial-modal');
+        if (edModal && edModal.style.display === "flex" && e.key === 'Escape') {
+            e.preventDefault();
+            closeEditorialModal();
             return;
         }
 
@@ -1449,6 +2188,10 @@
         if (lbModal && lbModal.style.display === "flex" && e.target === lbModal) {
             lbModal.style.display = "none";
         }
+        const edModal = document.getElementById('editorial-modal');
+        if (edModal && edModal.style.display === "flex" && e.target === edModal) {
+            edModal.style.display = "none";
+        }
     });
 
     window.addEventListener('load', () => {
@@ -1458,10 +2201,146 @@
         }
         renderC();
         initApp();
+        renderEditorialPanel();
+        syncEditorials(false);
         fetchOnlineLeaderboard();
     });
 </script>
 
 <script src="./app.js" defer></script>
+
+<script>
+(() => {
+    const EDITORIAL_AUTO_MS = 10000;
+    let editorialTickerId = null;
+
+    function isEditorialModalOpen() {
+        const edModal = document.getElementById("editorial-modal");
+        return !!(edModal && edModal.style.display === "flex");
+    }
+
+    function stopEditorialTicker() {
+        if (editorialTickerId !== null) {
+            clearInterval(editorialTickerId);
+            editorialTickerId = null;
+        }
+    }
+
+    function startEditorialTicker() {
+        stopEditorialTicker();
+        editorialTickerId = setInterval(() => {
+            if (typeof isReaderOpen !== "undefined" && isReaderOpen) return;
+            if (isEditorialModalOpen()) return;
+            if (typeof stepEditorial === "function") {
+                stepEditorial(1);
+            }
+        }, EDITORIAL_AUTO_MS);
+    }
+
+    if (typeof window.stepEditorial === "function") {
+        const originalStepEditorial = window.stepEditorial;
+        window.stepEditorial = function (delta) {
+            originalStepEditorial(delta);
+            startEditorialTicker();
+        };
+    }
+
+    if (typeof window.toggleEditorialReader === "function") {
+        const originalToggleReader = window.toggleEditorialReader;
+        window.toggleEditorialReader = function (forceState) {
+            originalToggleReader(forceState);
+            if (typeof isReaderOpen !== "undefined" && isReaderOpen) {
+                stopEditorialTicker();
+            } else {
+                startEditorialTicker();
+            }
+        };
+    }
+
+    if (typeof window.closeEditorialModal === "function") {
+        const originalCloseModal = window.closeEditorialModal;
+        window.closeEditorialModal = function () {
+            originalCloseModal();
+            startEditorialTicker();
+        };
+    }
+
+    const panelEl = document.getElementById("editorial-panel");
+    if (panelEl) {
+        panelEl.addEventListener("mouseenter", stopEditorialTicker);
+        panelEl.addEventListener("mouseleave", () => {
+            if (typeof isReaderOpen === "undefined" || !isReaderOpen) {
+                startEditorialTicker();
+            }
+        });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", startEditorialTicker, { once: true });
+    } else {
+        startEditorialTicker();
+    }
+})();
+</script>
+
+<script>
+(() => {
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js', { scope: './' })
+        .then((reg) => {
+          if (reg.waiting) {
+            reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+          }
+        })
+        .catch((err) => console.error('SW register failed:', err));
+    });
+  }
+
+  const bar = document.getElementById('pwaBar');
+  const btn = document.getElementById('installButton');
+  if (!bar || !btn) return;
+
+  let promptEvt = null;
+  const isStandalone = () =>
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.matchMedia('(display-mode: fullscreen)').matches ||
+    window.navigator.standalone === true;
+
+  const hideBar = () => {
+    bar.hidden = true;
+    bar.style.display = 'none';
+  };
+
+  if (isStandalone()) return hideBar();
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    promptEvt = e;
+    bar.hidden = false;
+    bar.style.display = 'flex';
+    btn.hidden = false;
+    btn.disabled = false;
+    btn.style.display = 'inline-block';
+  });
+
+  btn.addEventListener('click', async () => {
+    if (!promptEvt) return;
+    const ev = promptEvt;
+    promptEvt = null;
+    btn.disabled = true;
+    try {
+      await ev.prompt();
+      const res = await ev.userChoice;
+      if (res && res.outcome === 'accepted') hideBar();
+      else btn.disabled = false;
+    } catch (_) {
+      btn.disabled = false;
+    }
+  });
+
+  window.addEventListener('appinstalled', hideBar);
+})();
+</script>
 </body>
 </html>
