@@ -10,6 +10,9 @@
     window.matchMedia("(display-mode: fullscreen)").matches ||
     window.navigator.standalone === true;
 
+  const isIosDevice = () =>
+    /iphone|ipad|ipod/i.test(window.navigator.userAgent || "");
+
   const hideInstallBar = () => {
     if (bar) {
       bar.hidden = true;
@@ -17,36 +20,40 @@
     }
   };
 
-  const showInstallReady = () => {
-    if (!bar || !btn || isStandaloneMode()) return;
+  const showBarWithMessage = (msg, showBtn) => {
+    if (!bar || isStandaloneMode()) return;
     bar.hidden = false;
     bar.style.display = "flex";
-    btn.hidden = false;
-    btn.disabled = false;
-    btn.style.display = "inline-block";
-    if (statusEl) {
-      statusEl.textContent = "ফোন বা কম্পিউটারে PWA হিসেবে ইনস্টল করুন";
+    if (statusEl) statusEl.textContent = msg;
+    if (btn) {
+      btn.hidden = !showBtn;
+      btn.disabled = !showBtn;
+      btn.style.display = showBtn ? "inline-block" : "none";
     }
   };
 
   if (isStandaloneMode()) {
     hideInstallBar();
+    return;
+  }
+
+  // শুরুতে নেটিভ প্রম্পট না আসা পর্যন্ত বাটন লুকিয়ে রাখুন
+  if (isIosDevice()) {
+    showBarWithMessage("Safari-এর Share মেনু থেকে 'Add to Home Screen' চাপুন", false);
   } else {
-    showInstallReady();
+    hideInstallBar();
   }
 
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     deferredPrompt = e;
-    showInstallReady();
+    showBarWithMessage("ফোন বা কম্পিউটারে PWA হিসেবে ইনস্টল করুন", true);
   });
 
   if (btn) {
     btn.addEventListener("click", async () => {
       if (!deferredPrompt) {
-        if (statusEl) {
-          statusEl.textContent = "ব্রাউজারের মেনু থেকে 'Add to Home screen' বা 'Install app' ব্যবহার করুন";
-        }
+        showBarWithMessage("ব্রাউজার মেনু (⋮) থেকে 'Install app' বা 'Add to Home screen' চাপুন", false);
         return;
       }
 
@@ -61,9 +68,7 @@
           hideInstallBar();
         } else {
           btn.disabled = false;
-          if (statusEl) {
-            statusEl.textContent = "ইনস্টল বাতিল হয়েছে; চাইলে আবার চেষ্টা করতে পারেন";
-          }
+          showBarWithMessage("ইনস্টল বাতিল হয়েছে; আবার চেষ্টা করতে পারেন", true);
         }
       } catch (_) {
         btn.disabled = false;
@@ -84,6 +89,16 @@
           if (reg.waiting) {
             reg.waiting.postMessage({ type: "SKIP_WAITING" });
           }
+          reg.addEventListener("updatefound", () => {
+            const newWorker = reg.installing;
+            if (newWorker) {
+              newWorker.addEventListener("statechange", () => {
+                if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+                  newWorker.postMessage({ type: "SKIP_WAITING" });
+                }
+              });
+            }
+          });
         })
         .catch((err) => {
           console.error("SW registration failed:", err);
