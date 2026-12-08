@@ -1,54 +1,31 @@
 {
-  "id": "/Typing-jobs-Rahmot/",
-  "name": "Typing_Job",
-  "short_name": "Typing_Job",
-  "description": "বাংলা ও ইংরেজি টাইপিং অনুশীলনের অফলাইন PWA",
-  "start_url": "/Typing-jobs-Rahmot/",
-  "scope": "/Typing-jobs-Rahmot/",
+  "name": "Typing Jobs - Type Rahmot",
+  "short_name": "Typing Jobs",
+  "description": "বাংলা ও ইংরেজি টাইপিং অনুশীলনের ইনস্টলযোগ্য, অফলাইন-সক্ষম PWA অ্যাপ।",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "display_override": [
-    "window-controls-overlay",
-    "standalone",
-    "minimal-ui"
-  ],
-  "orientation": "any",
-  "background_color": "#ffffff",
+  "orientation": "portrait-primary",
+  "background_color": "#e0e4e8",
   "theme_color": "#1a237e",
-  "lang": "bn",
   "icons": [
     {
-      "src": "/Typing-jobs-Rahmot/icon-192.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "/Typing-jobs-Rahmot/icon-512.png",
+      "src": "./icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "/Typing-jobs-Rahmot/icon-512-maskable.png",
+      "src": "./icon-512-maskable.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    }
-  ],
-  "categories": ["education", "productivity", "utilities"],
-  "screenshots": [],
-  "shortcuts": [
-    {
-      "name": "বাংলা টাইপিং",
-      "short_name": "বাংলা",
-      "description": "বাংলা টাইপিং অনুশীলন শুরু করুন",
-      "url": "/Typing-jobs-Rahmot/?lang=bn",
-      "icons": [{"src": "/Typing-jobs-Rahmot/icon-192.png", "sizes": "192x192"}]
-    },
-    {
-      "name": "English Typing",
-      "short_name": "English",
-      "description": "Start English typing practice",
-      "url": "/Typing-jobs-Rahmot/?lang=en",
-      "icons": [{"src": "/Typing-jobs-Rahmot/icon-192.png", "sizes": "192x192"}]
     }
   ]
 }
