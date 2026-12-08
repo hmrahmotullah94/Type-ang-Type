@@ -1,108 +1,85 @@
-(() => {
-  const bar = document.getElementById("pwaBar");
-  const btn = document.getElementById("installButton");
-  const statusEl = document.getElementById("pwaStatus");
+const CACHE_NAME = "typing-jobs-pwa-v2.01";
+const STATIC_ASSETS = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./app.js",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./icon-512-maskable.png",
+  "./apple-touch-icon.png"
+];
 
-  let deferredPrompt = null;
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS))
+  );
+  self.skipWaiting();
+});
 
-  const isStandaloneMode = () =>
-    window.matchMedia("(display-mode: standalone)").matches ||
-    window.matchMedia("(display-mode: fullscreen)").matches ||
-    window.navigator.standalone === true;
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((key) => key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      )
+    )
+  );
+  self.clients.claim();
+});
 
-  const isIosDevice = () =>
-    /iphone|ipad|ipod/i.test(window.navigator.userAgent || "");
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
+});
 
-  const hideInstallBar = () => {
-    if (bar) {
-      bar.hidden = true;
-      bar.style.display = "none";
-    }
-  };
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET") return;
 
-  const showBarWithMessage = (msg, showBtn) => {
-    if (!bar || isStandaloneMode()) return;
-    bar.hidden = false;
-    bar.style.display = "flex";
-    if (statusEl) statusEl.textContent = msg;
-    if (btn) {
-      btn.hidden = !showBtn;
-      btn.disabled = !showBtn;
-      btn.style.display = showBtn ? "inline-block" : "none";
-    }
-  };
+  const url = new URL(req.url);
 
-  if (isStandaloneMode()) {
-    hideInstallBar();
+  if (
+    url.hostname.includes("firebasedatabase.app") ||
+    url.hostname.includes("rss2json.com") ||
+    url.hostname.includes("allorigins.win") ||
+    url.hostname.includes("prothomalo.com") ||
+    url.hostname.includes("thedailystar.net")
+  ) {
     return;
   }
 
-  // শুরুতে নেটিভ প্রম্পট না আসা পর্যন্ত বাটন লুকিয়ে রাখুন
-  if (isIosDevice()) {
-    showBarWithMessage("Safari-এর Share মেনু থেকে 'Add to Home Screen' চাপুন", false);
-  } else {
-    hideInstallBar();
-  }
-
-  window.addEventListener("beforeinstallprompt", (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-    showBarWithMessage("ফোন বা কম্পিউটারে PWA হিসেবে ইনস্টল করুন", true);
-  });
-
-  if (btn) {
-    btn.addEventListener("click", async () => {
-      if (!deferredPrompt) {
-        showBarWithMessage("ব্রাউজার মেনু (⋮) থেকে 'Install app' বা 'Add to Home screen' চাপুন", false);
-        return;
-      }
-
-      const promptEvent = deferredPrompt;
-      deferredPrompt = null;
-      btn.disabled = true;
-
-      try {
-        await promptEvent.prompt();
-        const choice = await promptEvent.userChoice;
-        if (choice && choice.outcome === "accepted") {
-          hideInstallBar();
-        } else {
-          btn.disabled = false;
-          showBarWithMessage("ইনস্টল বাতিল হয়েছে; আবার চেষ্টা করতে পারেন", true);
-        }
-      } catch (_) {
-        btn.disabled = false;
-      }
-    });
-  }
-
-  window.addEventListener("appinstalled", () => {
-    deferredPrompt = null;
-    hideInstallBar();
-  });
-
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker
-        .register("./sw.js", { scope: "./" })
-        .then((reg) => {
-          if (reg.waiting) {
-            reg.waiting.postMessage({ type: "SKIP_WAITING" });
-          }
-          reg.addEventListener("updatefound", () => {
-            const newWorker = reg.installing;
-            if (newWorker) {
-              newWorker.addEventListener("statechange", () => {
-                if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
-                  newWorker.postMessage({ type: "SKIP_WAITING" });
-                }
-              });
-            }
-          });
+  if (req.mode === "navigate") {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy));
+          return res;
         })
-        .catch((err) => {
-          console.error("SW registration failed:", err);
-        });
-    });
+        .catch(() => caches.match("./index.html"))
+    );
+    return;
   }
-})();
+
+  if (url.origin === self.location.origin) {
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        const networkFetch = fetch(req)
+          .then((res) => {
+            if (res && res.status === 200) {
+              const copy = res.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+            }
+            return res;
+          })
+          .catch(() => cached);
+
+        return cached || networkFetch;
+      })
+    );
+  }
+});
