@@ -1,49 +1,88 @@
-// ===== SERVICE WORKER - Typing Job PWA =====
-const CACHE_NAME = 'typing-job-v2.00';
-const ASSETS = [
-  '/Typing-jobs-Rahmot/',
-  '/Typing-jobs-Rahmot/index.html',
-  '/Typing-jobs-Rahmot/style.css',
-  '/Typing-jobs-Rahmot/app.js',
-  '/Typing-jobs-Rahmot/manifest.json',
-  '/Typing-jobs-Rahmot/icon-192.png',
-  '/Typing-jobs-Rahmot/icon-512.png',
-  '/Typing-jobs-Rahmot/icon-512-maskable.png'
+const CACHE_NAME = "typing-jobs-pwa-v2.01";
+const STATIC_ASSETS = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./app.js",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./icon-512-maskable.png",
+  "./apple-touch-icon.png"
 ];
 
-// Install: cache all assets
-self.addEventListener('install', event => {
+self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => {
-      console.log('[SW] Caching assets');
-      return cache.addAll(ASSETS.map(url => new Request(url, { cache: 'reload' })));
-    }).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS))
   );
+  self.skipWaiting();
 });
 
-// Activate: clean old caches
-self.addEventListener('activate', event => {
+self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then(keys =>
+    caches.keys().then((keys) =>
       Promise.all(
-        keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))
+        keys
+          .filter((key) => key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
       )
-    ).then(() => self.clients.claim())
+    )
   );
+  self.clients.claim();
 });
 
-// Fetch: Cache-first strategy
-self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return;
-  event.respondWith(
-    caches.match(event.request).then(cached => {
-      if (cached) return cached;
-      return fetch(event.request).then(response => {
-        if (!response || response.status !== 200 || response.type !== 'basic') return response;
-        const clone = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
-        return response;
-      }).catch(() => caches.match('/Typing-jobs-Rahmot/index.html'));
-    })
-  );
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
+});
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET") return;
+
+  const url = new URL(req.url);
+
+  // Firebase বা বাইরের লাইভ RSS/API রিকোয়েস্ট ক্যাশ না করে নেটওয়ার্কে পাঠানো
+  if (
+    url.hostname.includes("firebasedatabase.app") ||
+    url.hostname.includes("rss2json.com") ||
+    url.hostname.includes("allorigins.win") ||
+    url.hostname.includes("prothomalo.com") ||
+    url.hostname.includes("thedailystar.net")
+  ) {
+    return;
+  }
+
+  // HTML নেভিগেশনের জন্য Network-first, অফলাইনে index.html fallback
+  if (req.mode === "navigate") {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy));
+          return res;
+        })
+        .catch(() => caches.match("./index.html"))
+    );
+    return;
+  }
+
+  // স্ট্যাটিক ফাইল ও আইকনের জন্য Cache-first + ব্যাকগ্রাউন্ড আপডেট
+  if (url.origin === self.location.origin) {
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        const networkFetch = fetch(req)
+          .then((res) => {
+            if (res && res.status === 200) {
+              const copy = res.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+            }
+            return res;
+          })
+          .catch(() => cached);
+
+        return cached || networkFetch;
+      })
+    );
+  }
 });
