@@ -306,7 +306,7 @@
     <div id="meaning-display"></div>
     <div class="typing-area">
         <div id="display-text">লোড হচ্ছে...</div>
-        <textarea id="input-area" placeholder="Type👇here...(মোবাইলে বিজয় বাংলা টাইপের জন্য মোবাইলের ডিফল্ট/গুগল কী-বোর্ডে English সিলেক্ট করে রাখুন, *শিট/পেপার টাইপিং শেষে Word count দেখতে Alt+c অখবা Ctrl+Alt+c চাপুন,*ভাষা পরিবর্তনের জন্য Ctrl+Alt+v চাপুন, ক্লিয়ার করতে Esc চাপুন)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text"></textarea>
+        <textarea id="input-area" placeholder="Type👇here...(মোবাইলে বিজয় বাংলা টাইপের জন্য মোবাইলের ডিফল্ট/গুগল কী-বোর্ডে English সিলেক্ট করে রাখুন, *শিট/পেপার টাইপিং শেষে Word count দেখতে Alt+c অথবা Ctrl+Alt+c চাপুন,*ভাষা পরিবর্তনের জন্য Ctrl+Alt+v চাপুন, ক্লিয়ার করতে Esc চাপুন)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text"></textarea>
     </div>
     <div class="stats">
         <div class="stat-box">🕰️সময়<span id="st-time">০</span></div>
@@ -1658,6 +1658,16 @@
         return '\u200D' + '\u09CD' + falaChar + (pendingKar || '');
     }
 
+    // শেষ অক্ষরের গায়ে থাকা কার আলাদা করে বের করার হেল্পার (যেমন: 'লে' -> base: 'ল', kar: 'ে')
+    function popTrailingKar(text) {
+        if (!text) return { base: '', kar: '' };
+        const match = text.match(/^(.*?)([েিৈৗোৌাীূুৃ])$/);
+        if (match) {
+            return { base: match[1], kar: match[2] };
+        }
+        return { base: text, kar: '' };
+    }
+
     function applyBijoyKeyLogic(el, rawChar) {
         if (!bijoyMap.hasOwnProperty(rawChar)) return false;
 
@@ -1705,10 +1715,17 @@
             if (rawChar === 'z' || rawChar === 'Z') {
                 folaChar = (rawChar === 'Z') ? 'য' : 'র';
             }
-            const suffix = hasTrailingRa(before)
-                ? buildSeparatedFalaAfterRa(folaChar, state.pendingKar)
-                : ('্' + folaChar);
-            nextBefore = before + suffix;
+
+            // আগে থেকে বসা কার থাকলে (যেমন 'লে' এর পর 'g' চেপে 'V' দিলে) কার ধরে রেখে যুক্তাক্ষর গড়া
+            const { base: beforeWithoutKar, kar: existingKar } = popTrailingKar(before);
+            const effectiveKar = state.pendingKar || existingKar;
+
+            if (hasTrailingRa(beforeWithoutKar)) {
+                nextBefore = beforeWithoutKar + buildSeparatedFalaAfterRa(folaChar, effectiveKar);
+            } else {
+                nextBefore = beforeWithoutKar + '্' + folaChar + effectiveKar;
+            }
+
             state.pendingKar = "";
             setTextAndCaret(el, nextBefore + after, nextBefore.length);
             return true;
@@ -1760,9 +1777,25 @@
             return true;
         }
 
+        // 'লে' (আগে থেকে 'ে' যুক্ত অবস্থায়) এর পর সরাসরি 'V' ('ল') চাপলে 'ল্ল' + 'ে' ('ল্লে') তৈরি করা
+        if (mapped === 'ল' && state.pendingKar === "") {
+            const { base: beforeWithoutKar, kar: existingKar } = popTrailingKar(before);
+            if (existingKar && beforeWithoutKar.endsWith('ল')) {
+                nextBefore = beforeWithoutKar + '্' + 'ল' + existingKar;
+                setTextAndCaret(el, nextBefore + after, nextBefore.length);
+                return true;
+            }
+        }
+
         if (state.pendingKar !== "") {
-            nextBefore = before + mapped + state.pendingKar;
+            const karToAttach = state.pendingKar;
             state.pendingKar = "";
+            // 'ল' এর পর আবার 'ল' আসলে এবং আগে pendingKar ('ে') থাকলে 'ল্ল' + 'ে' ('ল্লে') করা
+            if (mapped === 'ল' && before.endsWith('ল')) {
+                nextBefore = before + '্' + 'ল' + karToAttach;
+            } else {
+                nextBefore = before + mapped + karToAttach;
+            }
             setTextAndCaret(el, nextBefore + after, nextBefore.length);
             return true;
         }
