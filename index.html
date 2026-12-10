@@ -28,13 +28,13 @@
     <link rel="apple-touch-icon" href="./apple-touch-icon.png">
     <title>Typing Jobs</title>
     <style>
-           :root { --primary: #1a237e; --secondary: #b71c1c; --accent: #00b8d4; --bg: #e0e4e8; --card-bg: #ffffff; --text-main: #1c1e21; --display-bg: #121212; --display-text: #eceff1; }
+        :root { --primary: #1a237e; --secondary: #b71c1c; --accent: #00b8d4; --bg: #e0e4e8; --card-bg: #ffffff; --text-main: #1c1e21; --display-bg: #121212; --display-text: #eceff1; }
         [data-theme="midnight"] { --primary: #3949ab; --bg: #0a192f; --card-bg: #112240; --text-main: #ccd6f6; --display-bg: #020c1b; --display-text: #64ffda; }
         [data-theme="forest"] { --primary: #05e8e5; --bg: #1b5e20; --card-bg: #2e7d32; --text-main: #e8f5e9; --display-bg: #002400; --display-text: #a5d6a7; }
         [data-theme="dark"] { --primary: #424242; --bg: #121212; --card-bg: #1e1e1e; --text-main: #ffffff; --display-bg: #000000; --display-text: #00ff00; }
         * { box-sizing: border-box; }
         html, body { width: 100%; min-height: 100%; margin: 0; }
-        body { padding: max(18px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); font-family: 'Tiro Bangla', 'Noto Sans Bengali', sans-serif; background: var(--bg); color: var(--text-main); transition: background-color 0.35s, color 0.35s; }
+        body { padding: max(18px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); font-family: 'Tiro Bangla', 'Hind Siliguri', sans-serif; background: var(--bg); color: var(--text-main); transition: background-color 0.35s, color 0.35s; }
         .container { width: 100%; max-width: 1100px; margin: 0 auto; padding: 10px; background: var(--card-bg); border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.15); }
         .branding-container { text-align: center; margin-bottom: 16px; }
         .brand-header-row { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
@@ -90,7 +90,7 @@
         .toggle-btn { position: fixed; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); width: 46px; height: 46px; padding: 0; border: 0; background: var(--accent); color: white; border-radius: 30%; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 1200; font-size: 22px; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
 
         #modal, #leaderboard-modal, #editorial-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 2000; align-items: center; justify-content: center; padding: 15px; }
-        .modal-body { background: var(--card-bg); color: var(--text-main); padding: 15px; border-radius: 20px; text-align: center; border: 4px solid var(--primary); width: min(680px, 95vw); max-height: 85vh; overflow-y: auto; }
+        .modal-body { background: var(--card-bg); color: var(--text-main); padding: 10px; border-radius: 20px; text-align: center; border: 4px solid var(--primary); width: min(680px, 95vw); max-height: 85vh; overflow-y: auto; }
         .lb-btn-row { display: flex; justify-content: center; gap: 5px; margin-top: 5px; flex-wrap: wrap; }
         .lb-open-btn { background: var(--primary); color: #fff; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: bold; }
         .lb-tab-row, .lb-lang-row { display: flex; justify-content: center; gap: 5px; margin: 5px 0; flex-wrap: wrap; }
@@ -245,28 +245,65 @@
 
     <label>টাইপিং টেস্ট মোড:</label>
     <button type="button" id="testBtn" onclick="toggleTestMode()" style="width:100%; background:#00897b; color:white; font-weight:bold;">
-        Test OFF
-    </button>
 
-    <hr>
+</head>
+<body>
+<div id="ed-toast" class="ed-toast"></div>
 
-    <label for="c-in">কাস্টম প্যারাগ্রাফ সেভ:</label>
-    <textarea id="c-in" style="width:100%; height:70px; margin-top:5px;" placeholder="নিজের টেক্সট এখানে দিন...(if any problem or suggestion, WhatsApp 01897502833)"></textarea>
-    <button type="button" onclick="saveC()" style="width:100%; margin-top:8px; background:var(--primary); color:white; border:none; cursor:pointer; font-weight:bold;">সেভ করুন</button>
-    <div id="c-list" style="margin-top:10px; max-height:150px; overflow-y:auto;"></div>
+<div class="pwa-bar" id="pwaBar">
+    <button type="button" id="installButton">অ্যাপ ইনস্টল</button>
+    <span class="pwa-status" id="pwaStatus">ফোন বা কম্পিউটারে PWA হিসেবে ইনস্টল করুন</span>
 </div>
 
-<div class="container">
-    <div class="branding-container">
-        <div class="brand-header-row">
-            <h1 class="main-title">Typing⌨️📲Jobs💻</h1>
+<div id="modal">
+    <div class="modal-body">
+        <h2 style="color:var(--accent); margin-top:0;">কমপ্লিট!</h2>
+        <div id="res-data" style="margin:15px 0; font-size:19px; color: var(--text-main);"></div>
+        <div id="sync-status" style="font-size:13px; color:var(--accent); font-weight:bold; margin-bottom:8px;"></div>
+        <div class="lb-btn-row">
+            <button type="button" class="lb-open-btn" onclick="openLeaderboard()">🌐 লিডারবোর্ড দেখুন</button>
         </div>
-        <div class="sub-branding">DEVELOPED🛠️ BY RAHMOTULLAH, CST-6,RU👉<a href="https://www.facebook.com/rahmotullah.ru.bd" target="_blank" rel="noopener noreferrer" aria-label="ফেসবুক প্রোফাইল"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06C2 17.08 5.66 21.25 10.44 22v-7.03H7.9v-2.91h2.54V9.85c0-2.52 1.5-3.91 3.78-3.91 1.09 0 2.23.2 2.23.2v2.46H15.2c-1.24 0-1.63.77-1.63 1.56v1.9h2.78l-.44 2.91h-2.34V22C18.34 21.25 22 17.08 22 12.06Z"/></svg></a></div>
+        <hr>
+        <p style="font-weight: bold; color: var(--secondary); margin-bottom:0;">Type Enter for next & Esc for clearing</p>
     </div>
+</div>
 
-    <section id="editorial-panel" class="editorial-panel" aria-label="সম্পাদকীয় নোটিশ ও পাঠক প্যানেল">
-        <div class="editorial-top-row">
-:root { --primary: #1a237e; --secondary: #b71c1c; --accent: #00b8d4; --bg: #e0e4e8; --card-bg: #ffffff; --text-main: #1c1e21; --display-bg: #121212; --display-text: #eceff1; }
+<div id="leaderboard-modal">
+    <div class="modal-body">
+        <h2 style="color:var(--accent); margin-top:0;">🏆 লিডারবোর্ড</h2>
+        <div class="lb-tab-row">
+            <button type="button" id="tab-local" class="lb-tab-btn" onclick="switchLeaderboardTab('local')">📱 লোকাল</button>
+            <button type="button" id="tab-online" class="lb-tab-btn active" onclick="switchLeaderboardTab('online')">🌐 অনলাইন</button>
+        </div>
+        <div class="lb-lang-row">
+            <button type="button" id="lang-filter-all" class="lb-lang-btn active" onclick="setLeaderboardLangFilter('ALL')">সব</button>
+            <button type="button" id="lang-filter-bn" class="lb-lang-btn" onclick="setLeaderboardLangFilter('BN')">বাংলা (BN)</button>
+            <button type="button" id="lang-filter-en" class="lb-lang-btn" onclick="setLeaderboardLangFilter('EN')">English (EN)</button>
+        </div>
+        <div id="leaderboard-content"></div>
+        <div id="leaderboard-note" class="lb-status-note"></div>
+        <div class="lb-btn-row" style="margin-top:16px;">
+            <button type="button" id="refreshLbBtn" class="lb-open-btn" style="background:#00897b;" onclick="fetchOnlineLeaderboard()">রিফ্রেশ</button>
+            <button type="button" id="clearLocalLbBtn" class="lb-open-btn" style="background:#c62828; display:none;" onclick="clearLocalLeaderboard()">লোকাল মুছুন</button>
+            <button type="button" class="lb-open-btn" style="background:#546e7a;" onclick="closeLeaderboard()">বন্ধ করুন</button>
+        </div>
+    </div>
+</div>
+
+<div id="editorial-modal">
+    <div class="modal-body">
+        <h4 style="color:var(--accent); margin-top:0;">📰 সাম্প্রতিক আলোচিত ও লাইভ সম্পাদকীয়</h4>
+        <p style="margin:2px 0 3px; font-size:12px; opacity:0.85;">The Daily Star ও প্রথম আলো থেকে সংগৃহীত ও ৫~১০ মিনিট টাইপিং উপযোগী (~১০০–১৫০ শব্দ) টেক্সট</p>
+        <div class="lb-lang-row">
+            <button type="button" id="ed-filter-all" class="lb-lang-btn active" onclick="setEditorialFilter('ALL')">সব</button>
+            <button type="button" id="ed-filter-bn" class="lb-lang-btn" onclick="setEditorialFilter('BN')">প্রথম আলো (BN)</button>
+            <button type="button" id="ed-filter-en" class="lb-lang-btn" onclick="setEditorialFilter('EN')">The Daily Star (EN)</button>
+        </div>
+        <div id="editorial-list-box" class="ed-list-box"></div>
+        <div class="lb-btn-row" style="margin-top:14px;">
+            <button type="button" class="lb-open-btn" style="background:#00897b;" onclick="syncEditorials(true)">🔄 লাইভ আপডেট আনুন</button>
+<style>
+        :root { --primary: #1a237e; --secondary: #b71c1c; --accent: #00b8d4; --bg: #e0e4e8; --card-bg: #ffffff; --text-main: #1c1e21; --display-bg: #121212; --display-text: #eceff1; }
         [data-theme="midnight"] { --primary: #3949ab; --bg: #0a192f; --card-bg: #112240; --text-main: #ccd6f6; --display-bg: #020c1b; --display-text: #64ffda; }
         [data-theme="forest"] { --primary: #05e8e5; --bg: #1b5e20; --card-bg: #2e7d32; --text-main: #e8f5e9; --display-bg: #002400; --display-text: #a5d6a7; }
         [data-theme="dark"] { --primary: #424242; --bg: #121212; --card-bg: #1e1e1e; --text-main: #ffffff; --display-bg: #000000; --display-text: #00ff00; }
