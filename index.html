@@ -1899,6 +1899,23 @@
             return;
         }
 
+        if (e.key === 'Escape' || e.code === 'Escape') {
+            e.preventDefault();
+            e.stopPropagation();
+            const edModal = document.getElementById('editorial-modal');
+            const lbModal = document.getElementById('leaderboard-modal');
+            const modal = document.getElementById('modal');
+            if (edModal && edModal.style.display === "flex") {
+                closeEditorialModal();
+            } else if (lbModal && lbModal.style.display === "flex") {
+                closeLeaderboard();
+            } else {
+                if (modal) modal.style.display = "none";
+                fullResetCurrent();
+            }
+            return;
+        }
+
         if (e.altKey && (e.key === 'c' || e.key === 'C' || e.code === 'KeyC' || e.key === 'ছ')) {
             e.preventDefault();
             if (!done) {
@@ -2196,26 +2213,31 @@
         }
 
         const edModal = document.getElementById('editorial-modal');
-        if (edModal && edModal.style.display === "flex" && e.key === 'Escape') {
-            e.preventDefault();
-            closeEditorialModal();
-            return;
-        }
-
         const lbModal = document.getElementById('leaderboard-modal');
-        if (lbModal && lbModal.style.display === "flex" && e.key === 'Escape') {
+        const modal = document.getElementById('modal');
+
+        if (e.key === 'Escape' || e.code === 'Escape') {
             e.preventDefault();
-            closeLeaderboard();
+            e.stopPropagation();
+
+            if (edModal && edModal.style.display === "flex") {
+                closeEditorialModal();
+                return;
+            }
+            if (lbModal && lbModal.style.display === "flex") {
+                closeLeaderboard();
+                return;
+            }
+            if (modal) {
+                modal.style.display = "none";
+            }
+            fullResetCurrent();
             return;
         }
 
-        const modal = document.getElementById('modal');
         if (done && modal && modal.style.display === "flex") {
             if (e.key === 'Enter') { e.preventDefault(); nextL(); }
-            else if (e.key === 'Escape') { e.preventDefault(); modal.style.display = "none"; fullResetCurrent(); }
             else { modal.style.display = "none"; input.focus(); }
-        } else if (e.key === 'Escape') {
-            fullResetCurrent();
         }
     });
 
