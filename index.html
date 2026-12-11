@@ -829,10 +829,10 @@
         return (text || '').trim().split(/\s+/).filter(Boolean).length;
     }
 
-    // সম্পাদকীয়ের শব্দসংখ্যা ২০০ থেকে ৩০০ শব্দের মধ্যে (২১০–২৯৫ শব্দ) রাখার ফাংশন
+    // সম্পাদকীয়ের শব্দসংখ্যা ২০০ থেকে ৩০০ শব্দের মধ্যে রাখার ফাংশন
     function buildTenMinuteEditorialParagraph(item) {
         const MIN_WORDS = 210;
-        const MAX_WORDS = 295;
+        const MAX_WORDS = 290;
         const endPunct = item.lang === 'EN' ? '.' : '।';
 
         let combined = cleanTypingText(item.text || item.title || '');
@@ -1712,6 +1712,14 @@
         return { base: text, kar: '' };
     }
 
+    // কোনো অক্ষরে ফলা/যুক্তবর্ণ বা কার যুক্ত হয়ে গেলে পরবর্তী নতুন ব্যঞ্জন যেন আলাদা অক্ষর হিসেবে বসে
+    function hasCompletedFalaOrConjunctAtEnd(beforeStr) {
+        if (!beforeStr) return false;
+        const graphemes = splitDisplayGraphemes(beforeStr);
+        const last = graphemes[graphemes.length - 1] || '';
+        return last.includes('\u09CD');
+    }
+
     function applyBijoyKeyLogic(el, rawChar) {
         if (!bijoyMap.hasOwnProperty(rawChar)) return false;
 
@@ -1817,6 +1825,19 @@
                 }
                 setTextAndCaret(el, nextBefore + after, nextBefore.length);
             }
+            return true;
+        }
+
+        // ফলা/যুক্তবর্ণ শেষ হওয়ার পর নতুন ব্যঞ্জন এলে আগের বর্ণের সাথে ফলা হিসেবে না জুড়ে নতুন ব্যঞ্জন হিসেবে যোগ হবে
+        if (hasCompletedFalaOrConjunctAtEnd(before) && !mapped.startsWith('্') && !/^[েিৈৗোৌাীূুৃ]$/.test(mapped)) {
+            if (state.pendingKar !== "") {
+                const karToAttach = state.pendingKar;
+                state.pendingKar = "";
+                nextBefore = before + mapped + karToAttach;
+            } else {
+                nextBefore = before + mapped;
+            }
+            setTextAndCaret(el, nextBefore + after, nextBefore.length);
             return true;
         }
 
