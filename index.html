@@ -1899,20 +1899,10 @@
             return;
         }
 
-        if (e.key === 'Escape' || e.code === 'Escape') {
+        if (e.key === 'Escape') {
             e.preventDefault();
             e.stopPropagation();
-            const edModal = document.getElementById('editorial-modal');
-            const lbModal = document.getElementById('leaderboard-modal');
-            const modal = document.getElementById('modal');
-            if (edModal && edModal.style.display === "flex") {
-                closeEditorialModal();
-            } else if (lbModal && lbModal.style.display === "flex") {
-                closeLeaderboard();
-            } else {
-                if (modal) modal.style.display = "none";
-                fullResetCurrent();
-            }
+            fullResetCurrent();
             return;
         }
 
@@ -2201,7 +2191,7 @@
             e.preventDefault();
             e.stopPropagation();
             toggleLanguageByShortcut();
-            return; 
+            return;
         }
 
         if (e.altKey && (e.key === 'c' || e.key === 'C' || e.code === 'KeyC' || e.key === 'ছ')) {
@@ -2213,31 +2203,46 @@
         }
 
         const edModal = document.getElementById('editorial-modal');
-        const lbModal = document.getElementById('leaderboard-modal');
-        const modal = document.getElementById('modal');
-
-        if (e.key === 'Escape' || e.code === 'Escape') {
-            e.preventDefault();
-            e.stopPropagation();
-
-            if (edModal && edModal.style.display === "flex") {
+        if (edModal && edModal.style.display === "flex") {
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                e.stopPropagation();
                 closeEditorialModal();
-                return;
             }
-            if (lbModal && lbModal.style.display === "flex") {
-                closeLeaderboard();
-                return;
-            }
-            if (modal) {
-                modal.style.display = "none";
-            }
-            fullResetCurrent();
             return;
         }
 
+        const lbModal = document.getElementById('leaderboard-modal');
+        if (lbModal && lbModal.style.display === "flex") {
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                e.stopPropagation();
+                closeLeaderboard();
+            }
+            return;
+        }
+
+        const modal = document.getElementById('modal');
         if (done && modal && modal.style.display === "flex") {
-            if (e.key === 'Enter') { e.preventDefault(); nextL(); }
-            else { modal.style.display = "none"; input.focus(); }
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                nextL();
+            } else if (e.key === 'Escape') {
+                e.preventDefault();
+                e.stopPropagation();
+                modal.style.display = "none";
+                fullResetCurrent();
+            } else {
+                modal.style.display = "none";
+                input.focus();
+            }
+            return;
+        }
+
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            e.stopPropagation();
+            fullResetCurrent();
         }
     });
 
