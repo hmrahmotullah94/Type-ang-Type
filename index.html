@@ -9,18 +9,16 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Type Rahmot">
-    	<!-- Google Fonts: Hind Siliguri, Noto Sans Bengali, Tiro Bangla -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
 
-<!-- Bangla Web Fonts CDN: Nikosh & SolaimanLipi -->
-<link rel="stylesheet" href="https://fonts.maateen.me/nikosh/font.css">
-<link rel="stylesheet" href="https://fonts.maateen.me/solaiman-lipi/font.css">
-
+    <!-- Google Fonts: Hind Siliguri, Noto Sans Bengali, Tiro Bangla -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
+
+    <!-- Bangla Web Fonts CDN: Nikosh & SolaimanLipi -->
+    <link rel="stylesheet" href="https://fonts.maateen.me/nikosh/font.css">
+    <link rel="stylesheet" href="https://fonts.maateen.me/solaiman-lipi/font.css">
+
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" type="image/png" href="./icon-512-maskable.png">
     <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -135,7 +133,7 @@
 <div class="pwa-bar" id="pwaBar">
     <button type="button" id="installButton">অ্যাপ ইনস্টল</button>
     <span class="pwa-status" id="pwaStatus">ফোন বা কম্পিউটারে PWA হিসেবে ইনস্টল করুন</span>
-</div> 
+</div>
 <div id="modal">
     <div class="modal-body">
         <h2 style="color:var(--accent); margin-top:0;">কমপ্লিট!</h2>
@@ -174,7 +172,7 @@
 <div id="editorial-modal">
     <div class="modal-body">
         <h4 style="color:var(--accent); margin-top:0;">📰 সাম্প্রতিক আলোচিত ও লাইভ সম্পাদকীয়</h4>
-        <p style="margin:2px 0 3px; font-size:12px; opacity:0.85;">The Daily Star ও প্রথম আলো থেকে সংগৃহীত ও ৫~১০ মিনিট টাইপিং উপযোগী (~১০০–১৫০ শব্দ) টেক্সট</p>
+        <p style="margin:2px 0 3px; font-size:12px; opacity:0.85;">The Daily Star ও প্রথম আলো থেকে সংগৃহীত ও ২০০–৩০০ শব্দের মধ্যে সাজানো সম্পাদকীয় টেক্সট</p>
         <div class="lb-lang-row">
             <button type="button" id="ed-filter-all" class="lb-lang-btn active" onclick="setEditorialFilter('ALL')">সব</button>
             <button type="button" id="ed-filter-bn" class="lb-lang-btn" onclick="setEditorialFilter('BN')">প্রথম আলো (BN)</button>
@@ -318,6 +316,7 @@
 
 <script>
     const FIREBASE_DB_URL = "https://typing-job-6ddbd-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const input = document.getElementById('input-area');
 
     const meanings = {
         "Accommodation": "আবাসন", "Achievement": "অর্জন", "Acquaintance": "পরিচিতি", "Aggressive": "আক্রমণাত্মক", "Amateur": "অপেশাদার",
@@ -449,7 +448,7 @@
     const bnW = Array.from(new Set([
         "অত্যধিক", "অধীন", "অন্বেষণ", "অহিনকুল", "আকণ্ঠ", "আশীর্বাদ", "ইদানীং", "উজ্জ্বল", "উচ্ছ্বাস", "ঊর্ধ্ব", "ক্ষুর", "গড্ডলিকা", "গীতাঞ্জলি", "গৃহিণী", "চাণক্য", "জ্যোৎস্না", "তিতিক্ষা", "দরিদ্রতা", "দৈন্য", "দূরবীক্ষণ", "ননদ", "নমস্কার", "পক্ক", "পিপীলিকা", "পৌরহিত্য", "বিমর্ষ", "বিভীষিকা",
         "বুদ্ধিজীবী", "মুহূর্ত", "মুমূর্ষু", "মৌনতা", "শুশ্রূষা", "সান্ত্বনা", "সমীচীন", "সৌজন্য", "সাক্ষ্য", "স্থায়িত্ব", "হৃদয়", "ক্ষতবিক্ষত", "অকালকুষ্মাণ্ড", "অঙ্কন", "অর্ঘ্য", "অশরীরী", "আকাঙ্ক্ষা", "আত্মসাৎ", "আকস্মিক", "ব্যুৎপত্তি", "মনীষী", "সান্নিধ্য", "সত্ত্বে", "সঙ্কট", "অপাঙ্ক্তেয়", "তলোয়ার", "ঐক্যতান", "দুস্থ",
-        "নিষ্কর", "মনঃকষ্ট", "মনস্তাপ", "পুরস্কার", "পরিষ্কার", "আবিষ্কার", "অদ্যাপি", "অন্তঃসত্ত্বা", "শিরচ্ছেদ", "জাজ্বল্যমান", "অপরাহ্ণ", "পূর্বাহ্ণ", "সায়াহ্ণ", "মধ্যাহ্ণ", "শশ্রূষা", "আ আ", "উ উ", "অদ্যপি", "উপর্যুক্ত", "ইতোমধ্যে", "শ্মশান", "ভবিষ্যৎ", "অহরাত্র", "অঞ্জলি", "ব্যাপ্ত", "শাশ্বত", "মরীচিকা", "লঙ্ঘন", "বিদুষী", "চাকরি", "তর্জনী", "দীনতা", "দুরবস্থা", "মনঃপূত", "ঐক্য", "কষ্টি", "কৌতূহল",
+        "নিষ্কর", "মনঃকষ্ট", "মনস্তাপ", "পুরস্কার", "পরিষ্কার", "আবিষ্কার", "অদ্যাপি", "অন্তঃসত্ত্বা", "শিরচ্ছেদ", "জাজ্বল্যমান", "অপরাহ্ণ", "পূর্বাহ্ণ", "সায়াহ্ণ", "মধ্যাহ্ণ", "শশ্রূষা", "অদ্যপি", "উপর্যুক্ত", "ইতোমধ্যে", "শ্মশান", "ভবিষ্যৎ", "অহরাত্র", "অঞ্জলি", "ব্যাপ্ত", "শাশ্বত", "মরীচিকা", "লঙ্ঘন", "বিদুষী", "চাকরি", "তর্জনী", "দীনতা", "দুরবস্থা", "মনঃপূত", "ঐক্য", "কষ্টি", "কৌতূহল",
         "গৃহস্থালি", "উপযোগিতা", "শ্রদ্ধাঞ্জলি", "প্রতিযোগিতা", "সত্ত্ব", "লজ্জাকর", "মনোমালিন্য", "সদুপদেশ", "উৎকর্ষ", "আষাঢ়", "ঈষৎ", "ঔপনিবেশিক", "ঋদ্ধ", "কৃচ্ছ্র", "ক্ষণস্থায়ী", "ক্ষুধা", "ঘনিষ্ঠ", "চাতুর্য", "ছাত্রীনিবাস", "জগন্নাথ", "জ্যৈষ্ঠ", "তত্ত্বাবধান", "তিরস্কার", "ত্যাজ্য", "পক্ব",
         "পরাস্ত", "পোস্ট", "প্রণয়ন", "বাণিজ্য", "বিস্বাদ", "ব্যাকরণ", "ভৌগোলিক", "মুখস্থ", "মৈত্রী", "যক্ষ্মা", "লক্ষণ", "শরৎকাল", "সস্ত্রীক", "স্মৃতিস্তম্ভ", "স্বায়ত্তশাসন", "নিক্বণ", "নুপুর", "পঙ্ক্তি", "পঞ্জিকা", "পার্থক্য", "পুনঃপুন", "প্রজ্জ্বলিত", "প্রাতঃকাল", "প্রণিধান",
         "বঙ্গবন্ধু", "বরখাস্ত", "ব্যথা", "ব্যক্তিগত", "ব্রাহ্মণ", "ভস্ম", "ভিখারি", "ভীষণ", "ভুবন", "মধুসূদন", "মরুদ্যান", "মস্তিষ্ক", "মহীয়সী", "মহামতি", "মাতৃষ্বসা", "মানিকগঞ্জ", "মূর্ত", "মৌন", "যদ্যপি", "রঞ্জিত", "রসায়ন", "রাজশাহী", "লক্ষ্মী", "লজ্জা", "শশার", "শারীরিক", "শীতল", "শুচিতা", "শৃঙ্খল", "শ্রেণি", "শ্রোতা",
@@ -467,25 +466,25 @@
     const bnP = Array.from(new Set([
         "তিনি সস্ত্রীক ঢাকা থাকেন।", "বিদ্বানকে সকলে শ্রদ্ধা করে।", "অল্প বিদ্যা ভয়ংকরী।", "দরিদ্রতা অভিশাপ।", "চাঁদনী রাত অতি মনোরম।",
         "অকারণে সময় নষ্ট করো না।", "বিপদে মোরে রক্ষা করো।", "সূর্য পূর্ব দিকে উদিত হয়।", "তৃণভোজী প্রাণীরা শান্ত হয়।", "মানুষ মরণশীল।",
-        "অদ্যপি সে কাজটি হয়নি।", "আকণ্ঠ ভোজন স্বাস্থ্যের ক্ষতি করে।", "গীতাঞ্জলি রবীন্দ্রনাথের কাব্য ", "দেশকে সেবা করা ভালো কাজ।",
+        "অদ্যপি সে কাজটি হয়নি।", "আকণ্ঠ ভোজন স্বাস্থ্যের ক্ষতি করে।", "গীতাঞ্জলি রবীন্দ্রনাথের কাব্য।", "দেশকে সেবা করা ভালো কাজ।",
         "বাবা আমাকে উপদেশ দিলেন।", "গড্ডলিকা প্রবাহে গা ভাসিও না।", "বিমর্ষ বদনে বসে থেকো না।", "মুমূর্ষু রোগীর সেবা করো।",
         "সত্য বলা কঠিন কিন্তু উচিত।", "শিক্ষা জাতির মেরুদণ্ড।", "গাছে কাঁঠাল গোঁফে তেল।", "সততাই সর্বোত্তম পন্থা।",
-        "নদীর পানি নির্মল ", "পরিষ্কার পরিচ্ছন্ন থাকো।", "আকাশে মেঘ জমেছে।", "ফুল ফুটেছে বাগানে।", "ছাত্ররা পড়াশোনা করছে।", "সব পাখি উড়ে গেল।", "বিদ্বানকে সবাই শ্রদ্ধা করে।", "অশ্রুতে বুক ভেসে গেল।", "তাকে সপরিবার দাওয়াত দাও।", "দেশের দীনতা দূর করতে হবে।", "নিরপরাধ ব্যক্তিকে শাস্তি দিও না।",
+        "নদীর পানি নির্মল।", "পরিষ্কার পরিচ্ছন্ন থাকো।", "আকাশে মেঘ জমেছে।", "ফুল ফুটেছে বাগানে।", "ছাত্ররা পড়াশোনা করছে।", "সব পাখি উড়ে গেল।", "বিদ্বানকে সবাই শ্রদ্ধা করে।", "অশ্রুতে বুক ভেসে গেল।", "তাকে সপরিবার দাওয়াত দাও।", "দেশের দীনতা দূর করতে হবে।", "নিরপরাধ ব্যক্তিকে শাস্তি দিও না।",
         "এক মাঘে শীত যায় না।", "বিদ্বান মূর্খ অপেক্ষা শ্রেষ্ঠতর।", "এই অফিস আজ বন্ধ।", "অনাথা মেয়েটি বড় অসহায়।", "গোরু-ছাগলের পাল।", "সুজনরা আজ আসবে।", "দশে মিলে করি কাজ।", "মৈত্রী অটুট থাকুক।", "বিপদ এবং দুঃখ একসাথে আসে।", "সততাই সর্বোৎকৃষ্ট পন্থা।",
-        "তার সৌজন্যে আমি সুযোগটি পেয়েছি।", "ছেলেটি অত্যন্ত মেধাবী।", "অহংকার পতনের মূল।", "পড়াশোনায় মন দাও।", "মিথ্যা বলা মহাপাপ।", "রহিম ও করিম দুই ভাই।", "সে আজ ঢাকা যাবে।", "মা শিশুকে চাঁদ দেখাচ্ছেন।", "গাছে গাছে ফুল ফুটেছে।", "নদীতে অনেক মাছ আছে ",
+        "তার সৌজন্যে আমি সুযোগটি পেয়েছি।", "ছেলেটি অত্যন্ত মেধাবী।", "অহংকার পতনের মূল।", "পড়াশোনায় মন দাও।", "মিথ্যা বলা মহাপাপ।", "রহিম ও করিম দুই ভাই।", "সে আজ ঢাকা যাবে।", "মা শিশুকে চাঁদ দেখাচ্ছেন।", "গাছে গাছে ফুল ফুটেছে।", "নদীতে অনেক মাছ আছে।",
         "গরিবের দুঃখ কেউ বোঝে না।", "সময় কারো জন্য অপেক্ষা করে না।", "স্বাস্থ্যই সকল সুখের মূল।", "বই পড়ার অভ্যাস গড়ুন।", "পরিশ্রম সৌভাগ্যের প্রসূতি।", "লোভে পাপ, পাপে মৃত্যু।", "একতাই বল।", "বিপদ কখনো একা আসে না।", "চকচক করলেই সোনা হয় না।", "ভাবিয়া করিও কাজ।",
         "আয় বুঝে ব্যয় কর।", "সবার উপরে আল্লাহ সত্য।", "নিজের চরকায় তেল দাও।", "অতি লোভে তাঁতি নষ্ট।", "ইচ্ছা থাকলে উপায় হয়।", "চোরে না শোনে ধর্মের কাহিনী।", "জোর যার মুল্লুক তার।", "ডুবন্ত মানুষ খড়কুটোও ধরে।", "তেল মাথায় তেল দেওয়া।", "নাই মামার চেয়ে কানা মামা ভালো।",
-        "পাস করলেই শিক্ষিত হওয়া যায় না।", "হয়তো সে আসবে।", "দয়া করে ভেতরে আসুন।", "আপনি কেমন আছেন?", "আমি আজ খুব খুশি।", "পাখিরা আকাশে ওড়ে।", "মাছ পানিতে বাস করে।", "পদ্মা একটি বড় নদী।", "রাজশাহী একটি প্রাচীন শহর।", "সে খুব ভালো গান গায়।", "সূর্য অস্ত যাচ্ছে ", "চাঁদ আলো দেয়।",
+        "পাস করলেই শিক্ষিত হওয়া যায় না।", "হয়তো সে আসবে।", "দয়া করে ভেতরে আসুন।", "আপনি কেমন আছেন?", "আমি আজ খুব খুশি।", "পাখিরা আকাশে ওড়ে।", "মাছ পানিতে বাস করে।", "পদ্মা একটি বড় নদী।", "রাজশাহী একটি প্রাচীন শহর।", "সে খুব ভালো গান গায়।", "সূর্য অস্ত যাচ্ছে।", "চাঁদ আলো দেয়।",
         "ফুলটি খুব সুন্দর।", "সে প্রতিদিন স্কুলে যায়।", "বাবা বাজার থেকে ফিরলেন।", "আমি ভাত খাই।", "তুমি কি যাবে?", "সে পড়াশোনা করছে।", "আজ বৃষ্টি হতে পারে।", "গাছ আমাদের পরম বন্ধু।", "বাগানটি খুব বড়।", "সকালে হাওয়া শরীরের জন্য ভালো।", "বড়দের শ্রদ্ধা করা উচিত।", "বইটি খুব দামী।", "কলমটি টেবিলের উপরে আছে।",
         "পুকুরে অনেক পানি।", "আকাশ নীল দেখাচ্ছে।", "সে দ্রুত দৌড়াতে পারে।", "টিভি দেখা কমিয়ে দাও।", "কম্পিউটার একটি আধুনিক যন্ত্র।", "জ্ঞানই শক্তি।", "ক্ষমা মহত্ত্বের লক্ষণ।", "চরিত্র মানুষের অমূল্য সম্পদ।", "দেশকে ভালোবাসুন।", "শ্রমের মর্যাদা দিন।", "সময়ের সদ্ব্যবহার করুন।", "বিনয় মানুষকে বড় করে।", "ধৈর্য ধরুন।",
-        "সত্যের জয় অবশ্যম্ভাবী।", "পাপীকে নয় পাপকে ঘৃণা করুন।", "পরোপকার একটি মহৎ গুণ।", "অহিংসা ভালো কাজ।", "সাদা মনে কাদা নেই।", "বিকেলে আমরা ফুটবল খেলি।", "চাঁদনী রাত খুব মনোরম. ", "সবাইকে ধন্যবাদ।", "শুভ জন্মদিন।", "বিদায় বন্ধু।", "খোদা হাফেজ।", "অদ্যপি সে কাজটি করেনি।",
+        "সত্যের জয় অবশ্যম্ভাবী।", "পাপীকে নয় পাপকে ঘৃণা করুন।", "পরোপকার একটি মহৎ গুণ।", "অহিংসা ভালো কাজ।", "সাদা মনে কাদা নেই।", "বিকেলে আমরা ফুটবল খেলি।", "চাঁদনী রাত খুব মনোরম।", "সবাইকে ধন্যবাদ।", "শুভ জন্মদিন।", "বিদায় বন্ধু।", "খোদা হাফেজ।", "অদ্যপি সে কাজটি করেনি।",
         "সান্ত্বনা দেওয়া সহজ কাজ নয়।", "অধ্যয়নই ছাত্রদের তপস্যা।", "পরিষ্কার পরিচ্ছন্নতা ঈমানের অঙ্গ।", "সৌজন্যবোধ একটি মহৎ গুণ।", "দারিদ্রতা অভিশাপ নয়।", "পৃথিবী সূর্যের চারদিকে ঘোরে।", "অধিক সন্ন্যাসীতে গাজন নষ্ট।", "মানুষ মরণশীল প্রাণী।", "বন্যেরা বনে সুন্দর।", "চোর পালালে বুদ্ধি বাড়ে।", "দেশের সেবা করা ভালো।",
-        "বিপদে মোরে রক্ষা করো আল্লাহ ", "সবুরে মেওয়া ফলে।", "দশের লাঠি একের বোঝা. ", "লোভে পাপ পাপে মৃত্যু।", "তেলা মাথায় তেল দেওয়া।", "যেমন কর্ম তেমন ফল।", "আকাশ কুসুম চিন্তা করা।",
-        "নদীতে অনেক মাছ আছে।", "কাঁচায় না নোয়ালে বাঁশ।", "মন্ত্রের সাধন কিংবা শরীর পতন।", "বৃক্ষ তোমার নাম কি ফলে পরিচয়।", "অতি ভক্তি চোরের লক্ষণ।", "যার কাজ তারে সাজে।", "কাজের সময় কাজী কাজ ফুরালে পাজী।", "কই মাছের প্রাণ অনেক শক্ত।", "আপন ভালো তো জগৎ ভালো।", "ঘুঘু দেখেছ ফাঁদ দেখনি।",
-        "উলুবনে মুক্তা ছড়ানো।", "তালপাতার সেপাই।", "ঘরের শত্রু বিভীষণ।", "মশা মারতে কামান দাগা।", "আঠারো মাসে বছর।", "অরণ্যে রোদন করা।", "হিতে বিপরীত হওয়া।", "ধর্মের কল বাতাসে নড়ে. ", "শঠে শাঠ্যং সমাচারেত।", "বিনা মেঘে বজ্রপাত।",
+        "বিপদে মোরে রক্ষা করো আল্লাহ।", "সবুরে মেওয়া ফলে।", "দশের লাঠি একের বোঝা।", "লোভে পাপ পাপে মৃত্যু।", "তেলা মাথায় তেল দেওয়া।", "যেমন কর্ম তেমন ফল।", "আকাশ কুসুম চিন্তা করা।",
+        "কাঁচায় না নোয়ালে বাঁশ।", "মন্ত্রের সাধন কিংবা শরীর পতন।", "বৃক্ষ তোমার নাম কি ফলে পরিচয়।", "অতি ভক্তি চোরের লক্ষণ।", "যার কাজ তারে সাজে।", "কাজের সময় কাজী কাজ ফুরালে পাজী।", "কই মাছের প্রাণ অনেক শক্ত।", "আপন ভালো তো জগৎ ভালো।", "ঘুঘু দেখেছ ফাঁদ দেখনি।",
+        "উলুবনে মুক্তা ছড়ানো।", "তালপাতার সেপাই।", "ঘরের শত্রু বিভীষণ।", "মশা মারতে কামান দাগা।", "আঠারো মাসে বছর।", "অরণ্যে রোদন করা।", "হিতে বিপরীত হওয়া।", "ধর্মের কল বাতাসে নড়ে।", "শঠে শাঠ্যং সমাচারেত।", "বিনা মেঘে বজ্রপাত।",
         "বজ্র আঁটুনি ফস্কা গেরো।", "হাটে হাঁড়ি ভাঙা।", "বালির বাঁধ দিয়ে কি হবে।", "সাপের পাঁচ পা দেখা।", "ভিজে বিড়াল হয়ে থেকো না।", "রাঘব বোয়াল গ্রাস করে।", "শকুনের দোয়ায় গরু মরে না।", "নুন আনতে পান্তা ফুরায়।", "হাতটান স্বভাব ভালো নয়।", "ঘোড়া ডিঙিয়ে ঘাস খাওয়া।",
         "অন্ধের যষ্টি হওয়া।", "একাই একশ হওয়া।", "চক্ষু দান করা।", "তাসের ঘর ভেঙে গেল।", "বর্ণচোরা আম চেনা কঠিন।", "বালু দিয়ে তেল বের করা।", "ভিটেয় ঘুঘু চরানো।", "রামনাম জপা।", "শাঁখের করাত দুই দিকে কাটে।", "হাড় হাভাতে লোক।",
-        "কুঁড়ে স্বভাবের মানুষ।", "কাষ্ঠ হাসি হাসা।", "কান পাতলা হওয়া।", "গোবর গণেশ হওয়া।", "জিলাপির প্যাঁচ থাকা।", "টাকার গরম দেখানো।", "ডুমুরের ফুল হওয়া।", "তিলকে তাল করা।", "দুমুখো সাপ। ", "পালের গোদা।",
+        "কুঁড়ে স্বভাবের মানুষ।", "কাষ্ঠ হাসি হাসা।", "কান পাতলা হওয়া।", "গোবর গণেশ হওয়া।", "জিলাপির প্যাঁচ থাকা।", "টাকার গরম দেখানো।", "ডুমুরের ফুল হওয়া।", "তিলকে তাল করা।", "দুমুখো সাপ।", "পালের গোদা।",
         "তথ্যপ্রযুক্তির দ্রুত বিকাশের ফলে বিশ্বজুড়ে অর্থনৈতিক কর্মকাণ্ডে নতুন দিগন্ত উন্মোচিত হয়েছে। ডিজিটাল অর্থনীতির যুগে তরুণ সমাজের ভূমিকা দিন দিন বৃদ্ধি পাচ্ছে।",
         "জলবায়ু পরিবর্তনের চ্যালেঞ্জ মোকাবিলায় সবুজ শক্তি ব্যবহারের কোনো বিকল্প নেই। নবায়নযোগ্য শক্তির ব্যবহার ভবিষ্যতে কার্বন নিঃসরণ কমাতে মূল ভূমিকা রাখবে।",
         "শিক্ষা ব্যবস্থায় ডিজিটালাইজেশন শিক্ষার্থীদের শেখার প্রক্রিয়াকে আরও সহজ ও আনন্দদায়ক করেছে। অনলাইন শিক্ষার মাধ্যমে দূরবর্তী অঞ্চলের শিক্ষার্থীরাও মানসম্মত শিক্ষা পাচ্ছে।",
@@ -684,7 +683,7 @@
             period: "সাপ্তাহিক আলোচিত",
             date: "নভেম্বর ২০২৬",
             title: "নগর গণপরিবহন ও যানজট নিরসনে সমন্বিত পরিকল্পনা এবং শৃঙ্খলা জরুরি",
-            text: "রাজধানীসহ বড় শহরগুলোতে কর্মদিবসে যানজট এখন প্রতিদিনের বড় ভোগান্তিতে পরিণত হয়েছে। সকালে কর্মস্থলে যাওয়া এবং সন্ধ্যায় বাড়ি ফেরার পথে ঘণ্টার পর ঘণ্টা রাস্তায় আটকে থাকায় মানুষের কর্মঘণ্টা নষ্ট হচ্ছে, বাড়ছে মানসিক চাপ ও জ্বালানি ব্যয়। ব্যক্তিগত গাড়ির ক্রমবর্ধমান চাপ কমাতে হলে মানসম্মত, নিরাপদ ও সময়নিষ্ঠ গণপরিবহন ব্যবস্থার কোনো বিকল্প নেই। বাস রুট ফ্র্যাঞ্চাইজি বা সমন্বিত কোম্পানিভিত্তিক পরিচালনা কার্যকর করা গেলে অযথা প্রতিযোগিতা ও রেষারেষি কমে আসবে। পাশাপাশি ফুটপাত দখলমুক্ত রাখা, জেব্রা ক্রসিং ও ওভারব্রিজ ব্যবহারে সচেতনতা তৈরি এবং আধুনিক ট্রাফিক সিগন্যাল ব্যবস্থা চালু করা জরুরি। দীর্ঘমেয়াদি নগর পরিকল্পনায় মেট্রোরেল, বাস র‍্যাপিড ট্রানজিট ও বিকল্প সড়ক সংযোগের মধ্যে সমন্বয় নিশ্চিত করা গেলে নগরজীবনে স্বস্তি ফিরবে এবং অর্থনীতিতে ইতিবাচক গতি তৈরি হবে।"
+            text: "রাজধানীসহ বড় শহরগুলোতে কর্মদিবসে যানজট এখন প্রতিদিনের বড় ভোগান্তিতে পরিণত হয়েছে। সকালে কর্মস্থলে যাওয়া এবং সন্ধ্যায় বাড়ি ফেরার পথে ঘণ্টার পর ঘণ্টা রাস্তায় আটকে থাকায় মানুষের কর্মঘণ্টা নষ্ট হচ্ছে, বাড়ছে মানসিক চাপ ও জ্বালানি ব্যয়। ব্যক্তিগত গাড়ির ক্রমবর্ধমান চাপ কমাতে হলে মানসম্মত, নিরাপদ ও সময়নিষ্ঠ গণপরিবহন ব্যবস্থার কোনো বিকল্প নেই। বাস রুট ফ্র্যাঞ্চাইজি বা সমন্বিত কোম্পানিভিত্তিক পরিচালনা কার্যকর করা গেলে অযথা প্রতিযোগিতা ও রেষারেষি কমে আসবে। পাশাপাশি ফুটপাত দখলমুক্ত রাখা, জেব্রা ক্রসিং ও ওভারব্রিজ ব্যবহারে সচেতনতা তৈরি এবং আধুনিক ট্রাফিক সিগন্যাল ব্যবস্থা চালু করা জরুরি। দীর্ঘমেয়াদি নগর পরিকল্পনায় মেট্রোরেল, বাস র‍্যাপিড ট্রানজিট ও বিকল্প সড়ক সংযোগের মধ্যে সমন্বয় নিশ্চিত করা গেলে নগরজীবনে স্বস্তি ফিরবে এবং অর্থনীতিতে ইতিবাচক গতি তৈরি হবে। শহরে যাতায়াতের সময় বাঁচানো গেলে মানুষের কর্মদক্ষতা যেমন বাড়বে, তেমনি বায়ুদূষণ ও শব্দদূষণও অনেকটাই নিয়ন্ত্রণে আনা সম্ভব হবে। গণপরিবহনে শৃঙ্খলা ফেরাতে চালক ও সহকারীদের প্রশিক্ষণ, নির্ধারিত স্টপেজে যাত্রী ওঠানামা এবং ডিজিটাল টিকিটিং ব্যবস্থা চালু করা এখন সময়ের দাবি। সব মিলিয়ে একটি আধুনিক, নিরাপদ ও সাশ্রয়ী পরিবহন কাঠামো গড়ে তোলাই নাগরিক জীবনের মানোন্নয়নের অন্যতম প্রধান শর্ত। যথাযথ তদারকি ও নাগরিক সচেতনতা ছাড়া কোনো পরিকল্পনাই দীর্ঘমেয়াদে সফল হতে পারে না, তাই সংশ্লিষ্ট সব সংস্থাকে সমন্বিতভাবে কাজ করতে হবে।"
         },
         {
             id: "pa-mo-1",
@@ -693,7 +692,7 @@
             period: "মাসিক আলোচিত",
             date: "নভেম্বর ২০২৬",
             title: "শিক্ষা ও দক্ষতা উন্নয়নে ব্যবহারিক চর্চা এবং বিশ্লেষণী চিন্তার গুরুত্ব",
-            text: "বদলানো শ্রমবাজার ও প্রযুক্তিনির্ভর অর্থনীতির সাথে তাল মেলাতে হলে শিক্ষাব্যবস্থায় মুখস্থনির্ভরতা কমিয়ে ব্যবহারিক চর্চা ও বিশ্লেষণী চিন্তার ওপর জোর দিতে হবে। শ্রেণিকক্ষে পাঠ্যবইয়ের তাত্ত্বিক জ্ঞানের পাশাপাশি সমস্যা সমাধান, তথ্য যাচাই, ভাষাগত দক্ষতা এবং হাতেকলমে কাজের সুযোগ থাকলে শিক্ষার্থীরা বাস্তব জীবনের চ্যালেঞ্জ মোকাবিলায় আত্মবিশ্বাসী হয়ে ওঠে। কারিগরি ও বৃত্তিমূলক শিক্ষার মানোন্নয়ন এবং শিল্পপ্রতিষ্ঠানের সাথে শিক্ষাঙ্গনের সংযোগ বাড়ানো গেলে তরুণদের কর্মসংস্থানের পথ আরও সুগম হবে। শিক্ষক প্রশিক্ষণ, আধুনিক গবেষণাগার ও পাঠাগারের সুবিধা সম্প্রসারণও সমানভাবে গুরুত্বপূর্ণ। একটি জ্ঞানভিত্তিক ও উদ্ভাবনী সমাজ গড়ে তুলতে হলে শিক্ষার প্রতিটি স্তরে মানসম্মত পরিবেশ, নিয়মিত অনুশীলন এবং সৃজনশীলতাকে উৎসাহিত করার ধারাবাহিক উদ্যোগ অব্যাহত রাখতে হবে।"
+            text: "বদলানো শ্রমবাজার ও প্রযুক্তিনির্ভর অর্থনীতির সাথে তাল মেলাতে হলে শিক্ষাব্যবস্থায় মুখস্থনির্ভরতা কমিয়ে ব্যবহারিক চর্চা ও বিশ্লেষণী চিন্তার ওপর জোর দিতে হবে। শ্রেণিকক্ষে পাঠ্যবইয়ের তাত্ত্বিক জ্ঞানের পাশাপাশি সমস্যা সমাধান, তথ্য যাচাই, ভাষাগত দক্ষতা এবং হাতেকলমে কাজের সুযোগ থাকলে শিক্ষার্থীরা বাস্তব জীবনের চ্যালেঞ্জ মোকাবিলায় আত্মবিশ্বাসী হয়ে ওঠে। কারিগরি ও বৃত্তিমূলক শিক্ষার মানোন্নয়ন এবং শিল্পপ্রতিষ্ঠানের সাথে শিক্ষাঙ্গনের সংযোগ বাড়ানো গেলে তরুণদের কর্মসংস্থানের পথ আরও সুগম হবে। শিক্ষক প্রশিক্ষণ, আধুনিক গবেষণাগার ও পাঠাগারের সুবিধা সম্প্রসারণও সমানভাবে গুরুত্বপূর্ণ। একটি জ্ঞানভিত্তিক ও উদ্ভাবনী সমাজ গড়ে তুলতে হলে শিক্ষার প্রতিটি স্তরে মানসম্মত পরিবেশ, নিয়মিত অনুশীলন এবং সৃজনশীলতাকে উৎসাহিত করার ধারাবাহিক উদ্যোগ অব্যাহত রাখতে হবে। কেবল সনদকেন্দ্রিক প্রতিযোগিতা নয়, বরং বাস্তব দক্ষতা ও নৈতিক মূল্যবোধের সমন্বয়ই একটি প্রজন্মকে আগামীর বিশ্বের জন্য প্রস্তুত করতে পারে। তথ্যপ্রযুক্তি, বিজ্ঞান ও মাতৃভাষার শুদ্ধ ব্যবহারে পারদর্শী করে তুললে শিক্ষার্থীরা জাতীয় ও আন্তর্জাতিক পরিসরে নিজেদের যোগ্যতা প্রমাণ করতে পারবে। এ জন্য শিক্ষাপ্রতিষ্ঠানগুলোতে নিয়মিত বিতর্ক, গবেষণা, দলগত কাজ ও প্রজেক্টভিত্তিক শেখার চর্চা বাড়ানো জরুরি। শিক্ষায় বিনিয়োগ আসলে ভবিষ্যতের টেকসই উন্নয়নে সবচেয়ে বড় বিনিয়োগ, যা সমাজকে আরও এগিয়ে নেয়।"
         },
         {
             id: "ds-mo-1",
@@ -702,7 +701,7 @@
             period: "Monthly Spotlight",
             date: "Nov 2026",
             title: "Bridging classroom education with practical skills and critical inquiry",
-            text: "Preparing young people for a rapidly shifting economy requires education systems that nurture critical thinking, clear communication, and practical problem-solving rather than passive memorisation. When students engage regularly with applied projects, digital tools, and analytical reading, they build adaptability that serves them across changing career paths. Strengthening vocational training, upgrading laboratory facilities, and expanding libraries can help narrow the gap between academic credentials and workplace readiness. Supporting teachers with continuous training and modern resources is equally vital so classrooms remain spaces of curiosity and rigour. Long-term national progress depends on cultivating graduates who can evaluate evidence thoughtfully, collaborate effectively, and contribute constructively to both local communities and wider global markets."
+            text: "Preparing young people for a rapidly shifting economy requires education systems that nurture critical thinking, clear communication, and practical problem-solving rather than passive memorisation. When students engage regularly with applied projects, digital tools, and analytical reading, they build adaptability that serves them across changing career paths. Strengthening vocational training, upgrading laboratory facilities, and expanding libraries can help narrow the gap between academic credentials and workplace readiness. Supporting teachers with continuous training and modern resources is equally vital so classrooms remain spaces of curiosity and rigour. Long-term national progress depends on cultivating graduates who can evaluate evidence thoughtfully, collaborate effectively, and contribute constructively to both local communities and wider global markets. Rote learning alone cannot equip learners for complex modern challenges where creativity, ethical judgment, and digital literacy are increasingly decisive. Schools and universities should therefore encourage open discussion, independent research, and real-world internships that connect theory with practice. By fostering an environment where questioning is welcomed and effort is rewarded, institutions can help every learner unlock their full potential. Ultimately, a resilient and innovative society rests on the quality of education provided to its rising generation."
         },
         {
             id: "ds-wk-1",
@@ -711,12 +710,12 @@
             period: "Weekly Spotlight",
             date: "Nov 2026",
             title: "Strengthening urban transit systems and restoring daily commuter discipline",
-            text: "Daily traffic congestion across major urban centres has become a persistent drain on productivity, public health, and household budgets. Millions of commuters lose precious hours every week sitting in gridlock, turning routine trips to offices, schools, and hospitals into exhausting ordeals. Addressing this challenge requires far more than ad-hoc enforcement; it demands a coherent transit strategy centred on reliable public buses, disciplined lanes, and safer pedestrian walkways. When route operations are consolidated and schedules become predictable, fewer commuters feel compelled to rely on private vehicles or congested alternatives. Equally important are modern traffic signals, clear road markings, and strict accountability for lane violations. Sustained investment in coordinated urban mobility will save valuable time, lower emissions, and support healthier, more dynamic cities over the coming decade."
+            text: "Daily traffic congestion across major urban centres has become a persistent drain on productivity, public health, and household budgets. Millions of commuters lose precious hours every week sitting in gridlock, turning routine trips to offices, schools, and hospitals into exhausting ordeals. Addressing this challenge requires far more than ad-hoc enforcement; it demands a coherent transit strategy centred on reliable public buses, disciplined lanes, and safer pedestrian walkways. When route operations are consolidated and schedules become predictable, fewer commuters feel compelled to rely on private vehicles or congested alternatives. Equally important are modern traffic signals, clear road markings, and strict accountability for lane violations. Sustained investment in coordinated urban mobility will save valuable time, lower emissions, and support healthier, more dynamic cities over the coming decade. Pedestrians and cyclists also deserve protected spaces so moving short distances becomes safe and convenient rather than hazardous. Digital fare collection and real-time route tracking can further improve convenience and transparency across public transport networks. Achieving lasting improvement will take consistent policy execution, inter-agency coordination, and everyday civic responsibility from all road users."
         }
     ];
 
-    const EDITORIAL_CACHE_KEY = 'rah_v11_editorials_cache_v2';
-    let customs = JSON.parse(localStorage.getItem('rah_v11_cust')) || [];
+    const EDITORIAL_CACHE_KEY = 'rah_v11_editorials_cache_v3';
+    let customs = normalizeCustomList(JSON.parse(localStorage.getItem('rah_v11_cust')) || []);
     let editorials = loadCachedEditorials();
     let currentEditorialIndex = 0;
     let activeEditorialFilter = 'ALL';
@@ -762,15 +761,11 @@
         'A': 'র্', 'S': 'ূ', 'D': 'ী', 'F': 'অ', 'G': '।', 'H': 'ভ', 'J': 'খ', 'K': 'থ', 'L': 'ধ',
         'Z': '্য', 'X': 'ৗ', 'C': 'ৈ', 'V': 'ল', 'B': 'ণ', 'N': 'ষ', 'M': 'শ',
         '1': '১', '2': '২', '3': '৩', '4': '৪', '5': '৫', '6': '৬', '7': '৭', '8': '৮', '9': '৯', '0': '০', '&': 'ঁ',
-        '!': '!', '@': '@', '#': '#', '$': '$', '%': '%', '^': '^', '&': 'ঁ', '*': '*', '(': '(', ')': ')',
+        '!': '!', '@': '@', '#': '#', '$': '$', '%': '%', '^': '^', '*': '*', '(': '(', ')': ')',
         '{': '{', '}': '}', ';': ';', ':': ':',
         "'": "'", '"': '"', ',': ',', '<': '<', '.': '.', '>': '>', '/': '/', '?': '?',
         ' ': ' '
     };
-
-    const forceBnCharMap = Object.assign({}, bijoyMap, {
-        'f': 'া', 'd': 'ি', 'D': 'ী', 's': 'ু', 'S': 'ূ', 'a': 'ৃ', 'c': 'ে', 'C': 'ৈ', 'x': 'ও', 'X': 'ৗ'
-    });
 
     const codeToKeyMap = {
         'KeyA': 'a', 'KeyB': 'b', 'KeyC': 'c', 'KeyD': 'd', 'KeyE': 'e', 'KeyF': 'f',
@@ -834,27 +829,59 @@
         return (text || '').trim().split(/\s+/).filter(Boolean).length;
     }
 
+    // সম্পাদকীয়ের শব্দসংখ্যা ২০০ থেকে ৩০০ শব্দের মধ্যে (২১০–২৯৫ শব্দ) রাখার ফাংশন
     function buildTenMinuteEditorialParagraph(item) {
-        const baseClean = cleanTypingText(item.text || item.title || '');
+        const MIN_WORDS = 210;
+        const MAX_WORDS = 295;
+        const endPunct = item.lang === 'EN' ? '.' : '।';
+
+        let combined = cleanTypingText(item.text || item.title || '');
+        if (!combined) {
+            combined = cleanTypingText(item.title || '');
+        }
+
         const fallbackPool = item.lang === 'EN'
             ? SEED_EDITORIALS.filter(e => e.lang === 'EN')
             : SEED_EDITORIALS.filter(e => e.lang === 'BN');
 
-        let combined = baseClean;
-        for (const extra of fallbackPool) {
-            if (countWords(combined) >= 115) break;
-            if (!combined.includes(extra.text)) {
-                combined = `${combined} ${extra.text}`.trim();
+        const sentencePool = [];
+        for (const src of fallbackPool) {
+            const parts = (src.text || '')
+                .split(/(?<=[।.!?])\s+/)
+                .map(s => s.trim())
+                .filter(Boolean);
+            for (const part of parts) {
+                if (!sentencePool.includes(part)) {
+                    sentencePool.push(part);
+                }
             }
         }
 
-        const words = combined.split(/\s+/).filter(Boolean);
-        if (words.length > 155) {
-            combined = words.slice(0, 150).join(' ');
-            if (!/[।.!?]$/.test(combined)) {
-                combined += item.lang === 'EN' ? '.' : '।';
+        let guard = 0;
+        while (countWords(combined) < MIN_WORDS && guard < 100) {
+            const candidate = sentencePool[guard % sentencePool.length];
+            if (candidate && !combined.includes(candidate)) {
+                combined = `${combined} ${candidate}`.trim();
+            } else {
+                const extraPool = item.lang === 'EN' ? enP : bnP;
+                const extraSent = extraPool[guard % extraPool.length];
+                if (extraSent && !combined.includes(extraSent)) {
+                    combined = `${combined} ${extraSent}`.trim();
+                }
             }
+            guard++;
         }
+
+        const words = combined.split(/\s+/).filter(Boolean);
+        if (words.length > MAX_WORDS) {
+            combined = words.slice(0, MAX_WORDS).join(' ');
+            if (!/[।.!?]$/.test(combined)) {
+                combined += endPunct;
+            }
+        } else if (!/[।.!?]$/.test(combined)) {
+            combined += endPunct;
+        }
+
         return cleanTypingText(combined);
     }
 
@@ -879,8 +906,6 @@
             };
         }).filter(item => item.text && item.text.trim().length > 0);
     }
-
-    customs = normalizeCustomList(customs);
 
     function persistCustoms() {
         localStorage.setItem('rah_v11_cust', JSON.stringify(customs));
@@ -1094,7 +1119,7 @@
 
             for (const item of merged) {
                 const cleanTitle = (item.title || '').trim();
-                const cleanText = (item.text || '').trim();
+                const cleanText = buildTenMinuteEditorialParagraph(item);
                 if (!cleanTitle || !cleanText) continue;
 
                 const key = `${item.lang}|${cleanTitle}`;
@@ -1121,7 +1146,7 @@
             renderEditorialPanel();
             renderEditorialModalList();
 
-            const addedMsg = `${collected.length}টি লাইভ সম্পাদকীয় আপডেট হয়েছে!`;
+            const addedMsg = `${collected.length}টি লাইভ সম্পাদকীয় (২০০–৩০০ শব্দ) আপডেট হয়েছে!`;
             if (forceManual) showToast(addedMsg);
             if (statusEl && forceManual) statusEl.textContent = addedMsg;
         } else {
@@ -1157,25 +1182,26 @@
 
         currentEditorialIndex = ((currentEditorialIndex % list.length) + list.length) % list.length;
         const item = list[currentEditorialIndex];
-        const wordTotal = countWords(item.text);
+        const formattedText = buildTenMinuteEditorialParagraph(item);
+        const wordTotal = countWords(formattedText);
 
         if (badgeEl) {
             badgeEl.textContent = `${item.source} • ${item.lang}`;
             badgeEl.className = `ed-source-badge ${item.lang === 'BN' ? 'bn' : 'en'}`;
         }
         if (metaEl) {
-            metaEl.textContent = `${currentEditorialIndex + 1}/${list.length} • ${item.period || ''} • ~${wordTotal} শব্দ (৫~১০ মি. অনুশীলন)`;
+            metaEl.textContent = `${currentEditorialIndex + 1}/${list.length} • ${item.period || ''} • ${wordTotal} শব্দ (২০০–৩০০ শব্দ)`;
         }
         if (headlineEl) {
             headlineEl.textContent = item.title;
             headlineEl.dir = item.lang === 'BN' ? 'auto' : 'ltr';
         }
         if (readerBodyEl) {
-            readerBodyEl.textContent = item.text;
+            readerBodyEl.textContent = formattedText;
             readerBodyEl.dir = item.lang === 'BN' ? 'auto' : 'ltr';
         }
         if (readerCountEl) {
-            readerCountEl.textContent = `মোট শব্দ: ~${wordTotal} শব্দ | সূত্র: ${item.source} (${item.date || item.period || ''})`;
+            readerCountEl.textContent = `মোট শব্দ: ${wordTotal} শব্দ (২০০–৩০০ শব্দের মধ্যে) | সূত্র: ${item.source} (${item.date || item.period || ''})`;
         }
     }
 
@@ -1230,10 +1256,10 @@
                 loadLesson();
             }
             closeEditorialModal();
-            showToast(`কাস্টমে ~${countWords(longParagraph)} শব্দের সম্পাদকীয় যুক্ত হয়েছে!`);
+            showToast(`কাস্টমে ${countWords(longParagraph)} শব্দের সম্পাদকীয় যুক্ত হয়েছে!`);
             if (input) input.focus();
         } else {
-            showToast(`কাস্টম তালিকায় ~${countWords(longParagraph)} শব্দের টেক্সট যুক্ত হয়েছে!`);
+            showToast(`কাস্টম তালিকায় ${countWords(longParagraph)} শব্দের টেক্সট যুক্ত হয়েছে!`);
         }
     }
 
@@ -1286,7 +1312,7 @@
             const infoDiv = document.createElement('div');
             const badge = document.createElement('span');
             badge.className = `ed-source-badge ${item.lang === 'BN' ? 'bn' : 'en'}`;
-            badge.textContent = `${item.source} • ${item.period || ''} • ~${wc} শব্দ`;
+            badge.textContent = `${item.source} • ${item.period || ''} • ${wc} শব্দ`;
 
             const h4 = document.createElement('h4');
             h4.className = 'ed-item-title';
@@ -1625,9 +1651,9 @@
     }
 
     function loadLesson() {
-        const lang = document.getElementById('lang').value;
         const mode = document.getElementById('mode').value;
         const idx = document.getElementById('lesson-sel').value;
+        const lang = document.getElementById('lang').value;
 
         localStorage.setItem(`rah_last_idx_${lang}_${mode}`, idx);
 
@@ -1642,8 +1668,6 @@
             resetApp();
         }
     }
-
-    const input = document.getElementById('input-area');
 
     let state = {
         pendingKar: "",
@@ -1666,20 +1690,19 @@
         } catch (_) {}
     }
 
-    function hasTrailingRa(beforeStr) {
+    function hasDirectTrailingRa(beforeStr) {
         if (!beforeStr) return false;
         const trimmed = beforeStr.replace(/[\u200C\u200D]+$/g, '');
-        if (trimmed.endsWith('র')) return true;
+        if (!trimmed.endsWith('র')) return false;
         const graphemes = splitDisplayGraphemes(trimmed);
-        return graphemes.length > 0 && graphemes[graphemes.length - 1].startsWith('র');
+        const lastGrapheme = graphemes[graphemes.length - 1] || '';
+        return lastGrapheme === 'র';
     }
 
-    // র-এর পরে য-ফলা বা অন্য ফলা যুক্ত করার হেল্পার
     function buildSeparatedFalaAfterRa(falaChar, pendingKar) {
         return '\u200D' + '\u09CD' + falaChar + (pendingKar || '');
     }
 
-    // শেষ অক্ষরের গায়ে থাকা কার আলাদা করে বের করার হেল্পার (যেমন: 'লে' -> base: 'ল', kar: 'ে')
     function popTrailingKar(text) {
         if (!text) return { base: '', kar: '' };
         const match = text.match(/^(.*?)([েিৈৗোৌাীূুৃ])$/);
@@ -1737,11 +1760,10 @@
                 folaChar = (rawChar === 'Z') ? 'য' : 'র';
             }
 
-            // আগে থেকে বসা কার থাকলে (যেমন 'লে' এর পর 'g' চেপে 'V' দিলে) কার ধরে রেখে যুক্তাক্ষর গড়া
             const { base: beforeWithoutKar, kar: existingKar } = popTrailingKar(before);
             const effectiveKar = state.pendingKar || existingKar;
 
-            if (hasTrailingRa(beforeWithoutKar)) {
+            if (hasDirectTrailingRa(beforeWithoutKar)) {
                 nextBefore = beforeWithoutKar + buildSeparatedFalaAfterRa(folaChar, effectiveKar);
             } else {
                 nextBefore = beforeWithoutKar + '্' + folaChar + effectiveKar;
@@ -1752,7 +1774,7 @@
             return true;
         }
 
-        if ((rawChar === 'Z' || rawChar === 'w' || rawChar === 'W') && hasTrailingRa(before)) {
+        if ((rawChar === 'Z' || rawChar === 'w' || rawChar === 'W') && hasDirectTrailingRa(before)) {
             const yChar = rawChar === 'W' ? 'য়' : 'য';
             const folaPart = buildSeparatedFalaAfterRa(yChar, state.pendingKar);
             state.pendingKar = "";
@@ -1761,7 +1783,7 @@
             return true;
         }
 
-        if (rawChar === 'z' && hasTrailingRa(before)) {
+        if (rawChar === 'z' && hasDirectTrailingRa(before)) {
             const folaPart = buildSeparatedFalaAfterRa('র', state.pendingKar);
             state.pendingKar = "";
             nextBefore = before + folaPart;
@@ -1769,7 +1791,7 @@
             return true;
         }
 
-        if ((rawChar === 'h' || rawChar === 'H') && hasTrailingRa(before)) {
+        if ((rawChar === 'h' || rawChar === 'H') && hasDirectTrailingRa(before)) {
             const bChar = rawChar === 'H' ? 'ভ' : 'ব';
             const folaPart = buildSeparatedFalaAfterRa(bChar, state.pendingKar);
             state.pendingKar = "";
@@ -1798,7 +1820,6 @@
             return true;
         }
 
-        // 'লে' (আগে থেকে 'ে' যুক্ত অবস্থায়) এর পর সরাসরি 'V' ('ল') চাপলে 'ল্ল' + 'ে' ('ল্লে') তৈরি করা
         if (mapped === 'ল' && state.pendingKar === "") {
             const { base: beforeWithoutKar, kar: existingKar } = popTrailingKar(before);
             if (existingKar && beforeWithoutKar.endsWith('ল')) {
@@ -1811,7 +1832,6 @@
         if (state.pendingKar !== "") {
             const karToAttach = state.pendingKar;
             state.pendingKar = "";
-            // 'ল' এর পর আবার 'ল' আসলে এবং আগে pendingKar ('ে') থাকলে 'ল্ল' + 'ে' ('ল্লে') করা
             if (mapped === 'ল' && before.endsWith('ল')) {
                 nextBefore = before + '্' + 'ল' + karToAttach;
             } else {
@@ -2246,14 +2266,8 @@
             }
         }
 
-        if (typeof fullResetCurrent === "function") {
-            fullResetCurrent();
-        } else {
-            resetApp();
-        }
-
-        const inputArea = document.getElementById("input-area");
-        if (inputArea) inputArea.focus();
+        fullResetCurrent();
+        if (input) input.focus();
     }
 
     function toggleTestMode() {
@@ -2289,8 +2303,7 @@
             }
         }
 
-        const inputArea = document.getElementById("input-area");
-        if (inputArea) inputArea.focus();
+        if (input) input.focus();
     }
 
     window.addEventListener('click', (e) => {
