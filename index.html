@@ -730,43 +730,23 @@
     let isRecordingScore = false;
     let lastRecordedSignature = "";
 
-    // টাইপিংয়ের প্রতিটি কী-স্ট্রোকে পুরো ৫০k+ লেখা পুনরায় পরীক্ষা না করে
-    // শুধু নতুন grapheme প্রসেস করার cache।
-    let typingCacheRaw = "";
-    let typingCacheGraphemes = [];
-    let typingCacheCorrect = 0;
-    let typingCacheWrong = 0;
-
-    function clearTypingCache() {
-        typingCacheRaw = "";
-        typingCacheGraphemes = [];
-        typingCacheCorrect = 0;
-        typingCacheWrong = 0;
-        wrongCount = 0;
-    }
-
-    // বাংলা যুক্তবর্ণ, কার, হসন্ত ও ZWJ/ZWNJ-কে Unicode grapheme cluster হিসেবে গণনা।
-    // আধুনিক Android Chrome-এ Intl.Segmenter ব্যবহার হবে; পুরোনো ব্রাউজারে fallback থাকবে।
-    const bnGraphemeSegmenter = (typeof Intl !== 'undefined' && Intl.Segmenter)
-        ? new Intl.Segmenter('bn', { granularity: 'grapheme' }) : null;
-
     function splitDisplayGraphemes(text) {
-        if (!text) return [];
-        if (bnGraphemeSegmenter) {
-            return Array.from(bnGraphemeSegmenter.segment(text), part => part.segment);
-        }
         const result = [];
         const len = text.length;
         let i = 0;
         while (i < len) {
             let end = i + 1;
-            while (end < len && (text.charAt(end) === '\u09BC' || text.charAt(end) === '\u200C' || text.charAt(end) === '\u200D')) end++;
-            while (end < len && text.charAt(end) === '\u09CD') {
+            while (end < len && text.charAt(end) === '\u09BC') {
+                end++;
+            }
+            if (end < len && text.charAt(end) === '\u09CD') {
                 end++;
                 if (end < len) end++;
-                while (end < len && (text.charAt(end) === '\u09BC' || text.charAt(end) === '\u200C' || text.charAt(end) === '\u200D')) end++;
+                if (end < len && (text.charAt(end) === '\u200C' || text.charAt(end) === '\u200D')) end++;
             }
-            while (end < len && /[\u09BE-\u09CC\u09D7]/.test(text.charAt(end))) end++;
+            while (end < len && /[\u09BE-\u09CC\u09D7]/.test(text.charAt(end))) {
+                end++;
+            }
             result.push(text.slice(i, end));
             i = end;
         }
@@ -1670,24 +1650,12 @@
     let justHandledByKeydown = false;
 
     function setTextAndCaret(el, val, caretPos) {
-        const oldValue = el.value;
-        if (oldValue !== val) {
-            // সাধারণ টাইপিংয়ে পরিবর্তন সাধারণত শেষে হয়; পুরো textarea value reset এড়াই।
-            let start = 0;
-            const limit = Math.min(oldValue.length, val.length);
-            while (start < limit && oldValue.charCodeAt(start) === val.charCodeAt(start)) start++;
-            let oldEnd = oldValue.length, newEnd = val.length;
-            while (oldEnd > start && newEnd > start && oldValue.charCodeAt(oldEnd - 1) === val.charCodeAt(newEnd - 1)) {
-                oldEnd--; newEnd--;
-            }
-            try {
-                el.setRangeText(val.slice(start, newEnd), start, oldEnd, 'preserve');
-            } catch (_) {
-                el.value = val;
-            }
-        }
+        // Keep the same Unicode NFC normalization as the reference file.
+        el.value = val.normalize('NFC');
         const safePos = Math.max(0, Math.min(el.value.length, caretPos));
-        try { el.setSelectionRange(safePos, safePos); } catch (_) {}
+        try {
+            el.setSelectionRange(safePos, safePos);
+        } catch (_) {}
     }
 
     // শুধুমাত্র যখন একদম শেষ অক্ষরটি খালি 'র' (কোনো কার, ফলা, রেফ বা ZWJ ছাড়া) তখনই true হবে
@@ -1754,23 +1722,10 @@
                 return true;
             }
 
-            let folaChar = mapped;
-            if (rawChar === 'z' || rawChar === 'Z') {
-                folaChar = (rawChar === 'Z') ? 'য' : 'র';
-            }
-
-            const { base: beforeWithoutKar, kar: existingKar } = popTrailingKar(before);
-            const effectiveKar = state.pendingKar || existingKar;
-
-            if (hasDirectTrailingRa(beforeWithoutKar)) {
-                nextBefore = beforeWithoutKar + buildSeparatedFalaAfterRa(folaChar, effectiveKar);
-            } else {
-                nextBefore = beforeWithoutKar + '্' + folaChar + effectiveKar;
-            }
-
-            state.pendingKar = "";
-            setTextAndCaret(el, nextBefore + after, nextBefore.length);
-            return true;
+            // Reference implementation: g + consonant becomes a virama + consonant.
+            // The normal pendingKar branch below then attaches pre-base kar in order,
+            // e.g. ে + ক + g + ষ -> ক্ষে.
+            mapped = '্' + mapped;
         }
 
         // সরাসরি 'র'-এর পরে য-ফলা (`Z` / `w` / `W`) দিলে র‍্য / র‍্যা / র‍য়
@@ -1975,98 +1930,65 @@
 
     function updateTyping() {
         const typedRaw = input.value;
-        let typed = typingCacheGraphemes;
-        let correct = typingCacheCorrect;
-        const previousTypedLength = typingCacheGraphemes.length;
-        let changedFrom = 0;
-        const isAppend = typedRaw.length >= typingCacheRaw.length && typedRaw.startsWith(typingCacheRaw);
+        const typed = splitDisplayGraphemes(typedRaw);
+        let correct = 0;
+        wrongCount = 0;
 
-        if (isAppend) {
-            changedFrom = typed.length;
-            const added = splitDisplayGraphemes(typedRaw.slice(typingCacheRaw.length));
-            if (added.length) {
-                typed = typed.concat(added);
-                for (let j = 0; j < added.length; j++) {
-                    const index = changedFrom + j;
-                    if (index < chars.length && added[j] === chars[index]) correct++;
-                }
-            }
-            // append-only path: ভুল সংখ্যা cache থেকে incremental update
-            let wrong = typingCacheWrong;
-            for (let j = 0; j < added.length; j++) {
-                const index = changedFrom + j;
-                if (index >= chars.length || added[j] !== chars[index]) wrong++;
-            }
-            typingCacheWrong = wrong;
-        } else {
-            // backspace, মাঝখানে edit বা paste হলে একবার full recalculation।
-            typed = splitDisplayGraphemes(typedRaw);
-            changedFrom = 0;
-            correct = 0;
-            let wrong = 0;
-            for (let i = 0; i < typed.length; i++) {
-                if (i < chars.length && typed[i] === chars[i]) correct++;
-                else wrong++;
-            }
-            typingCacheWrong = wrong;
-        }
-
-        typingCacheRaw = typedRaw;
-        typingCacheGraphemes = typed;
-        typingCacheCorrect = correct;
-        wrongCount = typingCacheWrong;
-
+        const maxLen = Math.max(typed.length + 2, chars.length);
         const displayDiv = document.getElementById('display-text');
-        // append হলে শুধু নতুন span-গুলো update হয়; সম্পাদনা/মোছার সময় পুরো অংশ update হয়।
-        const first = isAppend ? changedFrom : 0;
-        const last = Math.max(typed.length, isAppend ? changedFrom : 0);
-        for (let i = first; i < last; i++) {
+
+        for (let i = 0; i < maxLen; i++) {
             const el = document.getElementById(`s-${i}`);
             if (!el) continue;
-            if (i < typed.length) {
-                if (typed[i] === chars[i]) el.className = testMode ? "char" : "char correct";
-                else el.className = testMode ? "char" : "char wrong";
-            }
-        }
-        // Backspace করলে আগের কারেন্ট/টাইপ করা অবস্থানের অবশিষ্ট highlight সরানো।
-        if (!isAppend && previousTypedLength > typed.length) {
-            for (let i = typed.length; i < previousTypedLength; i++) {
-                const el = document.getElementById(`s-${i}`);
-                if (el) el.className = "char";
-            }
-        }
 
-        // আগের কারেন্ট পজিশন সরিয়ে বর্তমান অবস্থান দেখানো।
-        const previousCurrent = document.getElementById(`s-${typed.length - 1}`);
-        if (previousCurrent && previousCurrent.className === "char current") previousCurrent.className = "char";
-        const currentEl = document.getElementById(`s-${typed.length}`);
-        if (currentEl && typed.length < chars.length) currentEl.className = "char current";
+            if (i < typed.length) {
+                if (typed[i] === chars[i]) {
+                    correct++;
+                    el.className = testMode ? "char" : "char correct";
+                } else {
+                    wrongCount++;
+                    el.className = testMode ? "char" : "char wrong";
+                }
+            } else {
+                if (i === typed.length) {
+                    if (el.className !== "char current") el.className = "char current";
+                } else {
+                    if (el.className !== "char") el.className = "char";
+                }
+            }
+        }
 
         if (done || typed.length >= chars.length) {
             displayDiv.scrollTop = displayDiv.scrollHeight;
-        } else if (currentEl) {
-            const containerHeight = displayDiv.clientHeight;
-            const elemTop = currentEl.offsetTop;
-            const elemHeight = currentEl.offsetHeight;
-            if ((elemTop + elemHeight) > (displayDiv.scrollTop + containerHeight) || elemTop < displayDiv.scrollTop) {
-                displayDiv.scrollTop = elemTop - (containerHeight / 2) + (elemHeight / 2);
+        } else {
+            const currentEl = document.getElementById(`s-${typed.length}`);
+            if (currentEl) {
+                const containerHeight = displayDiv.clientHeight;
+                const elemTop = currentEl.offsetTop;
+                const elemHeight = currentEl.offsetHeight;
+
+                if ((elemTop + elemHeight) > (displayDiv.scrollTop + containerHeight) || elemTop < displayDiv.scrollTop) {
+                    displayDiv.scrollTop = elemTop - (containerHeight / 2) + (elemHeight / 2);
+                }
             }
         }
 
         if (typed.length > 0) {
-            if (!isPaperMode) document.getElementById('st-acc').innerText = Math.round((correct / typed.length) * 100) + "%";
-            else document.getElementById('st-acc').innerText = "∞";
+            if (!isPaperMode) {
+                document.getElementById('st-acc').innerText = Math.round((correct / typed.length) * 100) + "%";
+            } else {
+                document.getElementById('st-acc').innerText = "∞";
+            }
             document.getElementById('st-wrong').innerText = Math.floor(typedRaw.length / 5);
-        } else {
-            document.getElementById('st-acc').innerText = "100%";
-            document.getElementById('st-wrong').innerText = "0";
         }
 
-        const isLastCharComplete = typed.length > chars.length ||
-            (typed.length > 0 && typed[typed.length - 1] === chars[chars.length - 1]);
-        if (!isPaperMode && typed.length >= chars.length && !done && chars.length > 0 &&
-            !state.gPressed && state.pendingKar === "" && isLastCharComplete) {
-            setTimeout(finish, 100);
+        const isLastCharComplete = (typed.length > chars.length) ||
+                                   (typed[typed.length - 1] === chars[chars.length - 1]);
+
+        if (!isPaperMode) {
+            if (typed.length >= chars.length && !done && chars.length > 0 && !state.gPressed && state.pendingKar === "" && isLastCharComplete) {
+                setTimeout(finish, 100);
+            }
         }
     }
 
@@ -2132,7 +2054,6 @@
         wrongCount = 0;
         lastRecordedSignature = "";
         input.value = "";
-        clearTypingCache();
         state.pendingKar = "";
         state.gPressed = false;
         document.getElementById('st-time').innerText = "0 s";
@@ -2257,7 +2178,6 @@
 
     function fullResetCurrent() {
         input.value = "";
-        clearTypingCache();
         done = false;
         active = false;
         lastRecordedSignature = "";
