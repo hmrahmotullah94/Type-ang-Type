@@ -1650,9 +1650,12 @@
     let justHandledByKeydown = false;
 
     function setTextAndCaret(el, val, caretPos) {
-        // Keep the same Unicode NFC normalization as the reference file.
+        // Normalize the text, then calculate the caret from the normalized prefix.
+        // This keeps Bengali nukta letters (ড়/ঢ়) intact when NFC changes code-unit length.
+        const safeOriginalPos = Math.max(0, Math.min(val.length, caretPos));
+        const normalizedPrefix = val.slice(0, safeOriginalPos).normalize('NFC');
         el.value = val.normalize('NFC');
-        const safePos = Math.max(0, Math.min(el.value.length, caretPos));
+        const safePos = Math.max(0, Math.min(el.value.length, normalizedPrefix.length));
         try {
             el.setSelectionRange(safePos, safePos);
         } catch (_) {}
