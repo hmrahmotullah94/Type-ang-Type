@@ -50,7 +50,7 @@
         .correct { color: #4caf50; }
         .wrong { color: #fff; background: #ff1744; border-radius: 4px; }
         .current { border-bottom: 3px solid var(--accent); background: rgba(0, 184, 212, 0.3); }
-        textarea#input-area { width: 100%; height: 230px; padding: 12px; border: 3px solid var(--primary); border-radius: 12px; font-size: 19px; line-height: 1.4; outline: none; resize: none; background: var(--card-bg); color: var(--text-main); word-break: break-word; padding-bottom: 32px; scroll-padding-bottom: 42px; }
+        textarea#input-area { width: 100%; height: 230px; padding: 12px; border: 3px solid var(--primary); border-radius: 12px; font-size: 19px; line-height: 1.45; outline: none; resize: none; background: var(--card-bg); color: var(--text-main); word-break: break-word; overflow-y: auto; padding-bottom: 48px; scroll-padding-bottom: 54px; }
         body.paper-mode-active #display-text { display: none !important; }
         body.paper-mode-active .typing-area { display: block !important; grid-template-columns: 1fr !important; }
         body.paper-mode-active textarea#input-area { height: 240px !important; width: 100% !important; }
@@ -1649,9 +1649,40 @@
     let isApplyingForceBn = false;
     let justHandledByKeydown = false;
 
+    function scrollInputToCaret(el, bufferLines = 1.5) {
+        if (!el) return;
+        const computed = window.getComputedStyle(el);
+        const fontSize = parseFloat(computed.fontSize) || 19;
+        const rawLineHeight = parseFloat(computed.lineHeight);
+        const lineHeight = Number.isFinite(rawLineHeight) ? rawLineHeight : fontSize * 1.45;
+        const paddingTop = parseFloat(computed.paddingTop) || 12;
+        const paddingBottom = parseFloat(computed.paddingBottom) || 48;
+
+        const pos = typeof el.selectionStart === 'number' ? el.selectionStart : el.value.length;
+        const textBefore = el.value.slice(0, pos);
+        const explicitNewlines = (textBefore.match(/\n/g) || []).length;
+
+        const innerWidth = Math.max(100, el.clientWidth - (parseFloat(computed.paddingLeft) || 12) - (parseFloat(computed.paddingRight) || 12));
+        const avgCharWidth = Math.max(7, fontSize * 0.58);
+        const charsPerLine = Math.max(10, Math.floor(innerWidth / avgCharWidth));
+
+        const wrappedLines = textBefore
+            .split('\n')
+            .reduce((sum, line) => sum + Math.max(1, Math.ceil(line.length / charsPerLine)), 0);
+
+        const estimatedLines = Math.max(explicitNewlines + 1, wrappedLines);
+        const caretBottomY = paddingTop + (estimatedLines * lineHeight);
+        const visibleBottom = el.scrollTop + el.clientHeight - paddingBottom - (lineHeight * bufferLines);
+        const visibleTop = el.scrollTop + paddingTop;
+
+        if (caretBottomY > visibleBottom) {
+            el.scrollTop = caretBottomY - el.clientHeight + paddingBottom + (lineHeight * bufferLines);
+        } else if (caretBottomY - lineHeight < visibleTop) {
+            el.scrollTop = Math.max(0, (caretBottomY - lineHeight) - paddingTop - lineHeight);
+        }
+    }
+
     function setTextAndCaret(el, val, caretPos) {
-        // Normalize the text, then calculate the caret from the normalized prefix.
-        // This keeps Bengali nukta letters (ড়/ঢ়) intact when NFC changes code-unit length.
         const safeOriginalPos = Math.max(0, Math.min(val.length, caretPos));
         const normalizedPrefix = val.slice(0, safeOriginalPos).normalize('NFC');
         el.value = val.normalize('NFC');
@@ -1659,20 +1690,18 @@
         try {
             el.setSelectionRange(safePos, safePos);
         } catch (_) {}
+        scrollInputToCaret(el);
     }
 
-    // শুধুমাত্র যখন একদম শেষ অক্ষরটি খালি 'র' (কোনো কার, ফলা, রেফ বা ZWJ ছাড়া) তখনই true হবে
     function hasDirectTrailingRa(beforeStr) {
         if (!beforeStr) return false;
         return /(?:^|[^\u0980-\u09FF\u200C\u200D])র$/u.test(beforeStr) || beforeStr === 'র';
     }
 
-    // র-এর পরে য-ফলা বা অন্য ফলা যুক্ত করার হেল্পার
     function buildSeparatedFalaAfterRa(falaChar, pendingKar) {
         return '\u200D' + '\u09CD' + falaChar + (pendingKar || '');
     }
 
-    // শেষ অক্ষরের গায়ে থাকা কার আলাদা করে বের করার হেল্পার (যেমন: 'লে' -> base: 'ল', kar: 'ে')
     function popTrailingKar(text) {
         if (!text) return { base: '', kar: '' };
         const match = text.match(/^(.*?)([েিৈৗোৌাীূুৃ])$/);
@@ -1725,13 +1754,9 @@
                 return true;
             }
 
-            // Reference implementation: g + consonant becomes a virama + consonant.
-            // The normal pendingKar branch below then attaches pre-base kar in order,
-            // e.g. ে + ক + g + ষ -> ক্ষে.
             mapped = '্' + mapped;
         }
 
-        // সরাসরি 'র'-এর পরে য-ফলা (`Z` / `w` / `W`) দিলে র‍্য / র‍্যা / র‍য়
         if ((rawChar === 'Z' || rawChar === 'w' || rawChar === 'W') && hasDirectTrailingRa(before)) {
             const yChar = rawChar === 'W' ? 'য়' : 'য';
             const folaPart = buildSeparatedFalaAfterRa(yChar, state.pendingKar);
@@ -1741,7 +1766,6 @@
             return true;
         }
 
-        // সরাসরি 'র'-এর পরে `z` দিলে র-ফলা (`র‍্র`)
         if (rawChar === 'z' && hasDirectTrailingRa(before)) {
             const folaPart = buildSeparatedFalaAfterRa('র', state.pendingKar);
             state.pendingKar = "";
@@ -1750,7 +1774,6 @@
             return true;
         }
 
-        // শুধুমাত্র যখন একদম শেষ অক্ষরটি খালি 'র' (কোনো কার বা ফলা ছাড়া), তখনই `h`/`H` ব-ফলা হবে; অন্যথায় সাধারণ 'ব' / 'ভ' হবে
         if ((rawChar === 'h' || rawChar === 'H') && hasDirectTrailingRa(before)) {
             const bChar = rawChar === 'H' ? 'ভ' : 'ব';
             const folaPart = buildSeparatedFalaAfterRa(bChar, state.pendingKar);
@@ -1869,6 +1892,7 @@
 
         if (e.key === 'Enter' || e.code === 'Enter' || e.code === 'NumpadEnter') {
             if (isPaperMode) {
+                setTimeout(() => scrollInputToCaret(this), 0);
                 return;
             }
             e.preventDefault();
@@ -1886,6 +1910,7 @@
             if (e.key === 'Backspace' || e.code === 'Backspace') {
                 state.pendingKar = "";
                 state.gPressed = false;
+                setTimeout(() => scrollInputToCaret(this), 0);
                 return;
             }
 
@@ -1929,6 +1954,7 @@
             }, 1000);
         }
         updateTyping();
+        scrollInputToCaret(this);
     });
 
     function updateTyping() {
@@ -1963,6 +1989,7 @@
 
         if (done || typed.length >= chars.length) {
             displayDiv.scrollTop = displayDiv.scrollHeight;
+            input.scrollTop = input.scrollHeight;
         } else {
             const currentEl = document.getElementById(`s-${typed.length}`);
             if (currentEl) {
@@ -1974,6 +2001,7 @@
                     displayDiv.scrollTop = elemTop - (containerHeight / 2) + (elemHeight / 2);
                 }
             }
+            scrollInputToCaret(input);
         }
 
         if (typed.length > 0) {
@@ -2057,6 +2085,7 @@
         wrongCount = 0;
         lastRecordedSignature = "";
         input.value = "";
+        input.scrollTop = 0;
         state.pendingKar = "";
         state.gPressed = false;
         document.getElementById('st-time').innerText = "0 s";
@@ -2120,12 +2149,14 @@
     function updateFSize(v) {
         document.getElementById('display-text').style.fontSize = v + "px";
         document.getElementById('input-area').style.fontSize = v + "px";
+        scrollInputToCaret(input);
     }
 
     function updateFStyle(v) {
         const stack = `${v}, 'Hind Siliguri', 'Noto Sans Bengali', sans-serif`;
         document.getElementById('display-text').style.fontFamily = stack;
         document.getElementById('input-area').style.fontFamily = stack;
+        scrollInputToCaret(input);
     }
 
     function updateTheme(v) {
@@ -2181,6 +2212,7 @@
 
     function fullResetCurrent() {
         input.value = "";
+        input.scrollTop = 0;
         done = false;
         active = false;
         lastRecordedSignature = "";
