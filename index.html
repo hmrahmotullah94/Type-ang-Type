@@ -45,7 +45,7 @@
         button:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
         #meaning-display { text-align: center; font-size: 15px; font-weight: bold; color: var(--secondary); margin-bottom: 8px; min-height: 24px; }
         .typing-area { display: grid; grid-template-columns: 2fr 3fr; gap: 12px; width: 100%; }
-        #display-text { position: relative; background: var(--display-bg); color: var(--display-text); border-left: 6px solid var(--accent); border-radius: 12px; padding: 12px; min-height: 165px; max-height: 230px; overflow-y: auto; overflow-anchor: none; font-size: 20px; line-height: 1.4; word-break: break-word; text-align: left; }
+        #display-text { position: relative; background: var(--display-bg); color: var(--display-text); border-left: 6px solid var(--accent); border-radius: 12px; padding: 12px; min-height: 165px; max-height: 230px; overflow-y: auto; font-size: 20px; line-height: 1.4; word-break: break-word; text-align: left; }
         .char { position: relative; display: inline; border-bottom: 2px solid transparent; white-space: pre-wrap; }
         .correct { color: #4caf50; }
         .wrong { color: #fff; background: #ff1744; border-radius: 4px; }
@@ -1650,8 +1650,6 @@
     let justHandledByKeydown = false;
 
     function setTextAndCaret(el, val, caretPos) {
-        // Normalize the text, then calculate the caret from the normalized prefix.
-        // This keeps Bengali nukta letters (ড়/ঢ়) intact when NFC changes code-unit length.
         const safeOriginalPos = Math.max(0, Math.min(val.length, caretPos));
         const normalizedPrefix = val.slice(0, safeOriginalPos).normalize('NFC');
         el.value = val.normalize('NFC');
@@ -1659,34 +1657,17 @@
         try {
             el.setSelectionRange(safePos, safePos);
         } catch (_) {}
-
-        // ফিজিক্যাল Bijoy কীবোর্ডে value JavaScript দিয়ে বদলানো হয়,
-        // তাই ব্রাউজার নিজে থেকে textarea-কে caret পর্যন্ত scroll নাও করতে পারে।
-        // কার্সর লেখার একদম শেষে থাকলে পরের layout frame-এ textarea scroll করি।
-        const keepTextareaCaretVisible = () => {
-            if (!el || !el.isConnected) return;
-            const currentPos = typeof el.selectionStart === 'number' ? el.selectionStart : safePos;
-            if (currentPos >= el.value.length) {
-                el.scrollTop = el.scrollHeight;
-            }
-        };
-        requestAnimationFrame(() => {
-            requestAnimationFrame(keepTextareaCaretVisible);
-        });
     }
 
-    // শুধুমাত্র যখন একদম শেষ অক্ষরটি খালি 'র' (কোনো কার, ফলা, রেফ বা ZWJ ছাড়া) তখনই true হবে
     function hasDirectTrailingRa(beforeStr) {
         if (!beforeStr) return false;
         return /(?:^|[^\u0980-\u09FF\u200C\u200D])র$/u.test(beforeStr) || beforeStr === 'র';
     }
 
-    // র-এর পরে য-ফলা বা অন্য ফলা যুক্ত করার হেল্পার
     function buildSeparatedFalaAfterRa(falaChar, pendingKar) {
         return '\u200D' + '\u09CD' + falaChar + (pendingKar || '');
     }
 
-    // শেষ অক্ষরের গায়ে থাকা কার আলাদা করে বের করার হেল্পার (যেমন: 'লে' -> base: 'ল', kar: 'ে')
     function popTrailingKar(text) {
         if (!text) return { base: '', kar: '' };
         const match = text.match(/^(.*?)([েিৈৗোৌাীূুৃ])$/);
@@ -1739,13 +1720,9 @@
                 return true;
             }
 
-            // Reference implementation: g + consonant becomes a virama + consonant.
-            // The normal pendingKar branch below then attaches pre-base kar in order,
-            // e.g. ে + ক + g + ষ -> ক্ষে.
             mapped = '্' + mapped;
         }
 
-        // সরাসরি 'র'-এর পরে য-ফলা (`Z` / `w` / `W`) দিলে র‍্য / র‍্যা / র‍য়
         if ((rawChar === 'Z' || rawChar === 'w' || rawChar === 'W') && hasDirectTrailingRa(before)) {
             const yChar = rawChar === 'W' ? 'য়' : 'য';
             const folaPart = buildSeparatedFalaAfterRa(yChar, state.pendingKar);
@@ -1755,7 +1732,6 @@
             return true;
         }
 
-        // সরাসরি 'র'-এর পরে `z` দিলে র-ফলা (`র‍্র`)
         if (rawChar === 'z' && hasDirectTrailingRa(before)) {
             const folaPart = buildSeparatedFalaAfterRa('র', state.pendingKar);
             state.pendingKar = "";
@@ -1764,7 +1740,6 @@
             return true;
         }
 
-        // শুধুমাত্র যখন একদম শেষ অক্ষরটি খালি 'র' (কোনো কার বা ফলা ছাড়া), তখনই `h`/`H` ব-ফলা হবে; অন্যথায় সাধারণ 'ব' / 'ভ' হবে
         if ((rawChar === 'h' || rawChar === 'H') && hasDirectTrailingRa(before)) {
             const bChar = rawChar === 'H' ? 'ভ' : 'ব';
             const folaPart = buildSeparatedFalaAfterRa(bChar, state.pendingKar);
@@ -1975,35 +1950,20 @@
             }
         }
 
-       
-        // বিজয় ফিজিক্যাল কীবোর্ডে DOM/layout আপডেট সম্পন্ন হওয়ার পরও
-        // বর্তমান অক্ষর দৃশ্যমান রাখি (দুইটি animation frame অপেক্ষা করি)।
-        const keepCurrentLineVisible = () => {
+        if (done || typed.length >= chars.length) {
+            displayDiv.scrollTop = displayDiv.scrollHeight;
+        } else {
             const currentEl = document.getElementById(`s-${typed.length}`);
+            if (currentEl) {
+                const containerHeight = displayDiv.clientHeight;
+                const elemTop = currentEl.offsetTop;
+                const elemHeight = currentEl.offsetHeight;
 
-            if (done || typed.length >= chars.length) {
-                displayDiv.scrollTop = displayDiv.scrollHeight;
-                return;
+                if ((elemTop + elemHeight) > (displayDiv.scrollTop + containerHeight) || elemTop < displayDiv.scrollTop) {
+                    displayDiv.scrollTop = elemTop - (containerHeight / 2) + (elemHeight / 2);
+                }
             }
-
-            if (!currentEl) return;
-
-            const boxRect = displayDiv.getBoundingClientRect();
-            const charRect = currentEl.getBoundingClientRect();
-            const topLimit = boxRect.top + 15;
-            const bottomLimit = boxRect.bottom - 25;
-
-            if (charRect.bottom > bottomLimit) {
-                displayDiv.scrollTop += charRect.bottom - bottomLimit + 8;
-            } else if (charRect.top < topLimit) {
-                displayDiv.scrollTop -= topLimit - charRect.top + 8;
-            }
-        };
-
-        requestAnimationFrame(() => {
-            requestAnimationFrame(keepCurrentLineVisible);
-        });
-
+        }
 
         if (typed.length > 0) {
             if (!isPaperMode) {
@@ -2168,7 +2128,60 @@
         document.getElementById('st-wpm').innerText = wpm >= 0 ? wpm : 0;
     }
 
-    window.addEventListener('keydown', (e) => {
+    // Escape বাটন লজিক: অ্যাপ থেকে এক্সিট না হয়ে আগে খোলা মডাল/সাইডবার বন্ধ করে, এবং টাইপিং/রেজাল্ট অবস্থায় শুধু ক্লিয়ার করে
+    function handleEscapeAction(e) {
+        if (!e || e.key !== 'Escape') return false;
+
+        const edModal = document.getElementById('editorial-modal');
+        if (edModal && edModal.style.display === "flex") {
+            e.preventDefault();
+            e.stopPropagation();
+            closeEditorialModal();
+            if (input) input.focus();
+            return true;
+        }
+
+        const lbModal = document.getElementById('leaderboard-modal');
+        if (lbModal && lbModal.style.display === "flex") {
+            e.preventDefault();
+            e.stopPropagation();
+            closeLeaderboard();
+            if (input) input.focus();
+            return true;
+        }
+
+        const sidebar = document.getElementById('side');
+        if (sidebar && sidebar.classList.contains('active')) {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleSidebar();
+            if (input) input.focus();
+            return true;
+        }
+
+        const modal = document.getElementById('modal');
+        if (modal && modal.style.display === "flex") {
+            e.preventDefault();
+            e.stopPropagation();
+            modal.style.display = "none";
+            fullResetCurrent();
+            showToast('ক্লিয়ার করা হয়েছে (Esc)');
+            return true;
+        }
+
+        e.preventDefault();
+        e.stopPropagation();
+        fullResetCurrent();
+        showToast('টাইপিং ক্লিয়ার করা হয়েছে (Esc)');
+        return true;
+    }
+
+    input.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            handleEscapeAction(e);
+            return;
+        }
+
         if (isCtrlAltVShortcut(e)) {
             e.preventDefault();
             e.stopPropagation();
@@ -2184,27 +2197,77 @@
             return;
         }
 
-        const edModal = document.getElementById('editorial-modal');
-        if (edModal && edModal.style.display === "flex" && e.key === 'Escape') {
+        if (e.key === 'Enter' || e.code === 'Enter' || e.code === 'NumpadEnter') {
+            if (isPaperMode) {
+                return;
+            }
             e.preventDefault();
-            closeEditorialModal();
+            if (done) nextL();
+            else if (input.value.length >= chars.length && !done) finish();
             return;
         }
 
-        const lbModal = document.getElementById('leaderboard-modal');
-        if (lbModal && lbModal.style.display === "flex" && e.key === 'Escape') {
+        const currentLang = document.getElementById('lang').value;
+        if (currentLang === 'en') return;
+
+        if (currentLang === 'bn' && isBijoyActive) {
+            if (e.ctrlKey || e.altKey || e.metaKey) return;
+
+            if (e.key === 'Backspace' || e.code === 'Backspace') {
+                state.pendingKar = "";
+                state.gPressed = false;
+                return;
+            }
+
+            if (e.keyCode === 229 || e.key === 'Unidentified') {
+                return;
+            }
+
+            const mappedKey = resolveBijoyKey(e);
+            if (mappedKey !== null && bijoyMap.hasOwnProperty(mappedKey)) {
+                e.preventDefault();
+                e.stopPropagation();
+                isTransformingBijoy = true;
+                justHandledByKeydown = true;
+                try {
+                    if (applyBijoyKeyLogic(this, mappedKey)) {
+                        updateTyping();
+                    }
+                } finally {
+                    isTransformingBijoy = false;
+                    setTimeout(() => { justHandledByKeydown = false; }, 10);
+                }
+            }
+        }
+    });
+
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            handleEscapeAction(e);
+            return;
+        }
+
+        if (isCtrlAltVShortcut(e)) {
             e.preventDefault();
-            closeLeaderboard();
+            e.stopPropagation();
+            toggleLanguageByShortcut();
+            return;
+        }
+
+        if (e.altKey && (e.key === 'c' || e.key === 'C' || e.code === 'KeyC' || e.key === 'ছ')) {
+            e.preventDefault();
+            if (!done) {
+                finish();
+            }
             return;
         }
 
         const modal = document.getElementById('modal');
         if (done && modal && modal.style.display === "flex") {
-            if (e.key === 'Enter') { e.preventDefault(); nextL(); }
-            else if (e.key === 'Escape') { e.preventDefault(); modal.style.display = "none"; fullResetCurrent(); }
-            else { modal.style.display = "none"; input.focus(); }
-        } else if (e.key === 'Escape') {
-            fullResetCurrent();
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                nextL();
+            }
         }
     });
 
@@ -2220,6 +2283,7 @@
         document.getElementById('st-time').innerText = "0";
         document.getElementById('st-wpm').innerText = "0";
         document.getElementById('st-acc').innerText = "100%";
+        document.getElementById('st-wrong').innerText = "0";
         document.getElementById('display-text').scrollTop = 0;
         chars.forEach((c, i) => {
             const el = document.getElementById(`s-${i}`);
