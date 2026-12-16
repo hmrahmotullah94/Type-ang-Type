@@ -1,4 +1,4 @@
-const CACHE_NAME = "typing-jobs-pwa-v2.7";
+const CACHE_NAME = "typing-jobs-pwa-v3.0";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
