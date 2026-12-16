@@ -2084,6 +2084,11 @@
 
     function nextL() {
         document.getElementById('modal').style.display = "none";
+        // Result screen শেষ হলে Escape-এর জন্য রাখা history guard-টি একই entry-তে নিষ্ক্রিয় করি।
+        if (escapeHistoryGuardActive) {
+            escapeHistoryGuardActive = false;
+            try { history.replaceState(null, '', location.href); } catch (_) {}
+        }
         const sel = document.getElementById('lesson-sel');
         sel.selectedIndex = (sel.selectedIndex + 1) % sel.options.length;
         loadLesson();
@@ -2180,24 +2185,23 @@
         document.getElementById('st-wpm').innerText = wpm >= 0 ? wpm : 0;
     }
 
-    // Escape-এর একমাত্র কাজ: বর্তমান টাইপিং/রেজাল্ট পরিষ্কার করা।
-    // Capture phase-এ ধরা হয়, যাতে অন্য keydown handler এটি Back/Exit হিসেবে না নেয়।
+    // Physical keyboard-এর Escape: শুধু typing box-এর লেখা মুছবে।
+    // Result/modal, timer, score, lesson বা অন্য কোনো UI পরিবর্তন করবে না।
+    function clearTypingBoxOnly() {
+        if (!input) return;
+        input.value = "";
+        input.scrollTop = 0;
+        try { input.setSelectionRange(0, 0); } catch (_) {}
+    }
+
+    // Capture phase-এ Escape আটকাই, যাতে অন্য key handler বা browser default কাজ না করে।
     window.addEventListener('keydown', (e) => {
         const isEscape = e.key === 'Escape' || e.code === 'Escape' || e.keyCode === 27;
         if (isEscape) {
             e.preventDefault();
             e.stopPropagation();
             e.stopImmediatePropagation();
-            const resultModal = document.getElementById('modal');
-            if (resultModal) resultModal.style.display = 'none';
-            fullResetCurrent();
-
-            // keydown event পাওয়া গেলে history fallback state-টিও সরিয়ে রাখি,
-            // যাতে পরের স্বাভাবিক Android Back অকারণে আটকে না যায়।
-            if (escapeHistoryGuardActive) {
-                escapeHistoryGuardActive = false;
-                try { history.back(); } catch (_) {}
-            }
+            clearTypingBoxOnly();
             return;
         }
 
@@ -2226,19 +2230,15 @@
         }
     }, true);
 
-    // Android PWA-তে Escape কখনও keydown না হয়ে history Back হিসেবে আসে।
+    // Android PWA Escape-কে Back navigation হিসেবে পাঠালে শুধু typing box clear করে
+    // guard state আবার বসাই; history.back() কখনো কল করি না (এটাই exit ঘটাতে পারত)।
     window.addEventListener('popstate', () => {
-        if (escapeHistoryGuardActive && done) {
-            const resultModal = document.getElementById('modal');
-            if (resultModal) resultModal.style.display = 'none';
-            fullResetCurrent();
-            // Back navigation-টি অ্যাপ বন্ধ করার আগেই একই পেজে আটকে রাখি।
+        if (escapeHistoryGuardActive) {
+            clearTypingBoxOnly();
             try {
                 history.pushState({ rahmotEscapeGuard: true }, '', location.href);
             } catch (_) {}
-            return;
         }
-        escapeHistoryGuardActive = false;
     });
 
     function fullResetCurrent() {
@@ -2334,6 +2334,10 @@
         const modal = document.getElementById('modal');
         if (modal && modal.style.display === "flex" && e.target === modal) {
             modal.style.display = "none";
+            if (escapeHistoryGuardActive) {
+                escapeHistoryGuardActive = false;
+                try { history.replaceState(null, '', location.href); } catch (_) {}
+            }
         }
         const lbModal = document.getElementById('leaderboard-modal');
         if (lbModal && lbModal.style.display === "flex" && e.target === lbModal) {
