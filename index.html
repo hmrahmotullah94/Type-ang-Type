@@ -2168,7 +2168,23 @@
         document.getElementById('st-wpm').innerText = wpm >= 0 ? wpm : 0;
     }
 
+    // Android-installed PWA-তে Escape যেন Back/Exit হিসেবে না ধরা হয়, তাই capture phase-এ ধরা হচ্ছে।
     window.addEventListener('keydown', (e) => {
+        const isEscape = e.key === 'Escape' || e.code === 'Escape' || e.keyCode === 27;
+        if (isEscape) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+            const ed = document.getElementById('editorial-modal');
+            const lb = document.getElementById('leaderboard-modal');
+            const resultModal = document.getElementById('modal');
+            if (ed && ed.style.display === 'flex') { closeEditorialModal(); return; }
+            if (lb && lb.style.display === 'flex') { closeLeaderboard(); return; }
+            if (resultModal && resultModal.style.display === 'flex') resultModal.style.display = 'none';
+            fullResetCurrent();
+            return;
+        }
+
         if (isCtrlAltVShortcut(e)) {
             e.preventDefault();
             e.stopPropagation();
@@ -2184,32 +2200,15 @@
             return;
         }
 
-        const edModal = document.getElementById('editorial-modal');
-        if (edModal && edModal.style.display === "flex" && e.key === 'Escape') {
-            e.preventDefault();
-            closeEditorialModal();
-            return;
-        }
-
-        const lbModal = document.getElementById('leaderboard-modal');
-        if (lbModal && lbModal.style.display === "flex" && e.key === 'Escape') {
-            e.preventDefault();
-            closeLeaderboard();
-            return;
-        }
-
         const modal = document.getElementById('modal');
-        if (done && modal && modal.style.display === "flex") {
-            if (e.key === 'Enter') { e.preventDefault(); nextL(); }
-            else if (e.key === 'Escape') { e.preventDefault(); modal.style.display = "none"; fullResetCurrent(); }
-            else { modal.style.display = "none"; input.focus(); }
-        } else if (e.key === 'Escape') {
-            // Escape শুধু বর্তমান টাইপিং পরিষ্কার করবে; PWA/ব্রাউজারের Back/Exit আচরণ চালু হতে দেবে না।
+        if (done && modal && modal.style.display === "flex" && e.key === 'Enter') {
             e.preventDefault();
-            e.stopPropagation();
-            fullResetCurrent();
+            nextL();
+        } else if (done && modal && modal.style.display === "flex") {
+            modal.style.display = "none";
+            input.focus();
         }
-    });
+    }, true);
 
     function fullResetCurrent() {
         input.value = "";
