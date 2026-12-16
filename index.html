@@ -45,7 +45,7 @@
         button:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
         #meaning-display { text-align: center; font-size: 15px; font-weight: bold; color: var(--secondary); margin-bottom: 8px; min-height: 24px; }
         .typing-area { display: grid; grid-template-columns: 2fr 3fr; gap: 12px; width: 100%; }
-        #display-text { position: relative; background: var(--display-bg); color: var(--display-text); border-left: 6px solid var(--accent); border-radius: 12px; padding: 12px; min-height: 165px; max-height: 230px; overflow-y: auto; font-size: 20px; line-height: 1.4; word-break: break-word; text-align: left; }
+        #display-text { position: relative; background: var(--display-bg); color: var(--display-text); border-left: 6px solid var(--accent); border-radius: 12px; padding: 12px; min-height: 165px; max-height: 230px; overflow-y: auto; overflow-anchor: none; font-size: 20px; line-height: 1.4; word-break: break-word; text-align: left; }
         .char { position: relative; display: inline; border-bottom: 2px solid transparent; white-space: pre-wrap; }
         .correct { color: #4caf50; }
         .wrong { color: #fff; background: #ff1744; border-radius: 4px; }
@@ -727,6 +727,9 @@
     let activeLangFilter = 'ALL';
     let playerName = localStorage.getItem('rah_v11_player') || "Guest";
     let chars = [], timer = null, time = 0, active = false, done = false;
+    // Result screen-এর সময় Android PWA যদি Escape-কে browser Back হিসেবে পাঠায়,
+    // সেই navigation-টিকে একবার ধরে টাইপিং পরিষ্কার করার fallback।
+    let escapeHistoryGuardActive = false;
     let isRecordingScore = false;
     let lastRecordedSignature = "";
 
@@ -1659,6 +1662,20 @@
         try {
             el.setSelectionRange(safePos, safePos);
         } catch (_) {}
+
+        // ফিজিক্যাল Bijoy কীবোর্ডে value JavaScript দিয়ে বদলানো হয়,
+        // তাই ব্রাউজার নিজে থেকে textarea-কে caret পর্যন্ত scroll নাও করতে পারে।
+        // কার্সর লেখার একদম শেষে থাকলে পরের layout frame-এ textarea scroll করি।
+        const keepTextareaCaretVisible = () => {
+            if (!el || !el.isConnected) return;
+            const currentPos = typeof el.selectionStart === 'number' ? el.selectionStart : safePos;
+            if (currentPos >= el.value.length) {
+                el.scrollTop = el.scrollHeight;
+            }
+        };
+        requestAnimationFrame(() => {
+            requestAnimationFrame(keepTextareaCaretVisible);
+        });
     }
 
     // শুধুমাত্র যখন একদম শেষ অক্ষরটি খালি 'র' (কোনো কার, ফলা, রেফ বা ZWJ ছাড়া) তখনই true হবে
@@ -1961,20 +1978,35 @@
             }
         }
 
-        if (done || typed.length >= chars.length) {
-            displayDiv.scrollTop = displayDiv.scrollHeight;
-        } else {
+       
+        // বিজয় ফিজিক্যাল কীবোর্ডে DOM/layout আপডেট সম্পন্ন হওয়ার পরও
+        // বর্তমান অক্ষর দৃশ্যমান রাখি (দুইটি animation frame অপেক্ষা করি)।
+        const keepCurrentLineVisible = () => {
             const currentEl = document.getElementById(`s-${typed.length}`);
-            if (currentEl) {
-                const containerHeight = displayDiv.clientHeight;
-                const elemTop = currentEl.offsetTop;
-                const elemHeight = currentEl.offsetHeight;
 
-                if ((elemTop + elemHeight) > (displayDiv.scrollTop + containerHeight) || elemTop < displayDiv.scrollTop) {
-                    displayDiv.scrollTop = elemTop - (containerHeight / 2) + (elemHeight / 2);
-                }
+            if (done || typed.length >= chars.length) {
+                displayDiv.scrollTop = displayDiv.scrollHeight;
+                return;
             }
-        }
+
+            if (!currentEl) return;
+
+            const boxRect = displayDiv.getBoundingClientRect();
+            const charRect = currentEl.getBoundingClientRect();
+            const topLimit = boxRect.top + 15;
+            const bottomLimit = boxRect.bottom - 25;
+
+            if (charRect.bottom > bottomLimit) {
+                displayDiv.scrollTop += charRect.bottom - bottomLimit + 8;
+            } else if (charRect.top < topLimit) {
+                displayDiv.scrollTop -= topLimit - charRect.top + 8;
+            }
+        };
+
+        requestAnimationFrame(() => {
+            requestAnimationFrame(keepCurrentLineVisible);
+        });
+
 
         if (typed.length > 0) {
             if (!isPaperMode) {
@@ -2038,6 +2070,15 @@
 
         if (modal) {
             modal.style.display = "flex";
+        }
+
+        // কিছু Android PWA-তে ফিজিক্যাল Escape DOM keydown না পাঠিয়ে Back navigation ঘটায়।
+        // ফলাফল দেখানোর সময় একটি same-page history state রেখে popstate-এ Clear চালানো হবে।
+        if (!escapeHistoryGuardActive) {
+            try {
+                history.pushState({ rahmotEscapeGuard: true }, '', location.href);
+                escapeHistoryGuardActive = true;
+            } catch (_) {}
         }
     }
 
@@ -2139,7 +2180,27 @@
         document.getElementById('st-wpm').innerText = wpm >= 0 ? wpm : 0;
     }
 
+    // Escape-এর একমাত্র কাজ: বর্তমান টাইপিং/রেজাল্ট পরিষ্কার করা।
+    // Capture phase-এ ধরা হয়, যাতে অন্য keydown handler এটি Back/Exit হিসেবে না নেয়।
     window.addEventListener('keydown', (e) => {
+        const isEscape = e.key === 'Escape' || e.code === 'Escape' || e.keyCode === 27;
+        if (isEscape) {
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+            const resultModal = document.getElementById('modal');
+            if (resultModal) resultModal.style.display = 'none';
+            fullResetCurrent();
+
+            // keydown event পাওয়া গেলে history fallback state-টিও সরিয়ে রাখি,
+            // যাতে পরের স্বাভাবিক Android Back অকারণে আটকে না যায়।
+            if (escapeHistoryGuardActive) {
+                escapeHistoryGuardActive = false;
+                try { history.back(); } catch (_) {}
+            }
+            return;
+        }
+
         if (isCtrlAltVShortcut(e)) {
             e.preventDefault();
             e.stopPropagation();
@@ -2155,32 +2216,35 @@
             return;
         }
 
-        const edModal = document.getElementById('editorial-modal');
-        if (edModal && edModal.style.display === "flex" && e.key === 'Escape') {
-            e.preventDefault();
-            closeEditorialModal();
-            return;
-        }
-
-        const lbModal = document.getElementById('leaderboard-modal');
-        if (lbModal && lbModal.style.display === "flex" && e.key === 'Escape') {
-            e.preventDefault();
-            closeLeaderboard();
-            return;
-        }
-
         const modal = document.getElementById('modal');
-        if (done && modal && modal.style.display === "flex") {
-            if (e.key === 'Enter') { e.preventDefault(); nextL(); }
-            else if (e.key === 'Escape') { e.preventDefault(); modal.style.display = "none"; fullResetCurrent(); }
-            else { modal.style.display = "none"; input.focus(); }
-        } else if (e.key === 'Escape') {
-            fullResetCurrent();
+        if (done && modal && modal.style.display === "flex" && e.key === 'Enter') {
+            e.preventDefault();
+            nextL();
+        } else if (done && modal && modal.style.display === "flex") {
+            modal.style.display = "none";
+            input.focus();
         }
+    }, true);
+
+    // Android PWA-তে Escape কখনও keydown না হয়ে history Back হিসেবে আসে।
+    window.addEventListener('popstate', () => {
+        if (escapeHistoryGuardActive && done) {
+            const resultModal = document.getElementById('modal');
+            if (resultModal) resultModal.style.display = 'none';
+            fullResetCurrent();
+            // Back navigation-টি অ্যাপ বন্ধ করার আগেই একই পেজে আটকে রাখি।
+            try {
+                history.pushState({ rahmotEscapeGuard: true }, '', location.href);
+            } catch (_) {}
+            return;
+        }
+        escapeHistoryGuardActive = false;
     });
 
     function fullResetCurrent() {
         input.value = "";
+        input.scrollTop = 0;
+        try { input.setSelectionRange(0, 0); } catch (_) {}
         done = false;
         active = false;
         lastRecordedSignature = "";
